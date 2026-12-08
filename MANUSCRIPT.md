@@ -47,3 +47,10 @@ The project integrates physical reasoning and explicit statistical testing while
 6. NIHSA. https://www.nihsa.gov.ng/
 7. Oyo RUWASSA. https://ruwassa.oyostate.gov.ng/operations-and-administration/
 8. NIWRMC. https://niwrmc.gov.ng/
+
+## Supplementary numerical physics experiments
+The two-layer Wenner surface response uses reflection coefficient k=(rho2−rho1)/(rho2+rho1) and the image-series surface potential F(r)=1/r+2Σ k^n/√(r²+(2nh)²). Substituting source/sink superposition into the Wenner voltage difference gives rho_a=2a rho1[F(a)−F(2a)]. It tends to rho1 at shallow spacing and rho2 at very large spacing. We retain 300 terms, suitable for the moderate contrasts in the benchmark; extreme contrasts require checking truncation. An independent simulation uses rho1=90 ohm m, rho2=650 ohm m, h=12 m, 30 spacings 1–150 m and Gaussian log-noise SD 0.025. Log-residual least squares estimates the three positive parameters with bounded optimization. This is a matched-model synthetic inverse problem, not Eruwa inversion or a proof of field identifiability.
+
+The steady confined hydraulic model solves ∇·(T∇H)=0 in a 200 m by 100 m synthetic rectangular domain, with fixed west/east heads of 20/10 m and zero north/south flux. For neighbouring cells i,j, conductance C_ij=(2T_iT_j/(T_i+T_j))A_face/d_ij; the balance Σ C_ij(H_i−H_j)=0 produces a sparse linear system. Boundary conductance uses half-cell distance. Internal face flux cancels pairwise. At uniform T=10 m²/day the analytical head is H=20−10x/200 and total flow is T Ly (20−10)/Lx=50 m³/day. A heterogeneous synthetic channel tests conservation under variable T. This is steady 2D confined flow without recharge or wells; no site hydraulic head prediction is claimed. Numerical verification of the discretization does not validate its geological assumptions.
+
+Additional references: USGS MODFLOW 6 groundwater flow model documentation, https://pubs.usgs.gov/publication/tm6A55 ; Analysis of apparent resistivity in a multi-layer earth structure, https://doi.org/10.1109/61.53062 .

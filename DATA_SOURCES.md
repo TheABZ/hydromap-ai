@@ -19,3 +19,7 @@ Source PDF: https://eprints.lmu.edu.ng/3844/1/14%20Paper%20on%20Hydrauliv%20Pote
 - Taraba Hydrogeological Platform: https://tachs.org.ng/data — borehole, VES and pumping-test catalogue; access/licence must be checked. Not used.
 - Ejepu et al. (2026), Minna basement complex borehole validation data, https://doi.org/10.17632/f7stkx3tz4.1 — 103 boreholes with productive/nonproductive outcomes and criteria; access unavailable locally. Not used or claimed as validation.
 - Existing Eruwa repo https://github.com/TheABZ/geophysical-eruwa-suite — metadata conflict: CST CSV has ten stations 0–135 m and columns 5–30 m, whereas README states 21 stations over 200 m, spacing 10–60 m. Sounding CSV clean/noisy columns require provenance confirmation. Excluded from observed benchmark; no alteration to original.
+
+- Water Corporation of Oyo State: https://wcos.oyostate.gov.ng/objectives-functions/ — public water supply remit; no site records acquired.
+- IGRAC Global Groundwater Information System: https://ggis.un-igrac.org/ — groundwater observations and monitoring portal; no records joined.
+- USGS MODFLOW 6 documentation: https://pubs.usgs.gov/publication/tm6A55 — control-volume flow methodology background; no MODFLOW software used.

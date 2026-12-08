@@ -8,7 +8,7 @@ A computational hydrogeophysics research prototype: an observed borehole-yield r
 - Mean baseline, inverse-distance weighting, ridge regression and random forest, with geology and elevation as the only regression predictors.
 - Random folds, grouped spatial folds at 10/15/20 km, and 2 km separation sensitivity. No tuning on held-out folds.
 - Bootstrap fit spread and explicitly synthetic electrical ambiguity demonstration.
-- 14 automated tests and a reproducible CI workflow. Test and benchmark status must be checked in Actions.
+- 21 automated tests and a reproducible CI workflow. Test and benchmark status must be checked in Actions.
 - [Source register and Eruwa audit](DATA_SOURCES.md), [research paper](MANUSCRIPT.md), [LinkedIn article](ARTICLE.md).
 
 ## Reproduce
@@ -16,8 +16,12 @@ A computational hydrogeophysics research prototype: an observed borehole-yield r
 python -m pip install -r requirements.txt
 python -m pytest -q
 python benchmark.py
+python physics_benchmark.py
 ```
 Outputs are generated in results/ and downloadable from [GitHub Actions](https://github.com/TheABZ/hydromap-ai/actions). The observed figure displays only sampled locations, not a prospectivity surface. No regional predictor grids were acquired. The synthetic figure is not an Eruwa or Ondo map.
 
 ## Data and ethics
 Data from Elemile et al. (2020), Table 1, attributed to Water Corporation of Ondo State, CC BY 3.0. https://doi.org/10.1088/1755-1315/445/1/012022. See DATA_SOURCES.md for details and official agency sources. The study cannot infer failed-well probability, safe water or sustainable abstraction from positive reported discharges. No software licence selected yet.
+
+## Independent physics verification
+`physics.py` implements a two-layer Wenner image-series response, log-space parameter inversion, and a mass-conserving finite-volume steady confined flow model. The experiments are synthetic, not interpretations of the published boreholes. The flow solver is educational and does not replace MODFLOW or site calibration.
