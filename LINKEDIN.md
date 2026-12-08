@@ -1,9 +1,13 @@
-# Draft announcement — verify benchmark results before publication
+HydroMap AI v2 — Beyond the groundwater potential map.
 
-HydroMap AI v2 explores a question central to groundwater exploration: how do we distinguish a promising geophysical signal from a genuinely reliable prediction?
+My latest computational hydrogeophysics project investigates how spatial validation changes the interpretation of groundwater prediction models.
 
-The project combines published pumping-test data from northern Ondo State, Nigeria, with spatial validation, model comparison and a separate synthetic electrical-resistivity experiment. The aim is to investigate the limitations of groundwater prediction rather than assume that a more complex model automatically produces a better map.
+Using 37 published Nigerian borehole records (36 unique locations), the study compared mean prediction, inverse-distance weighting, ridge regression and random forest. The strongest random-split R² was 0.668; every model had negative pooled R² under the tested spatial validation designs.
 
-Source: https://github.com/TheABZ/hydromap-ai
+Separate synthetic experiments verified a two-layer Wenner resistivity inversion and a mass-conserving groundwater flow solver. All 21 automated tests passed.
 
-#Hydrogeophysics #Groundwater #ScientificComputing #Geophysics #WaterResources
+The central lesson: numerical accuracy and geographically transferable predictions are not the same thing. The work is a reproducible research study, not a validated drilling or water-quality assessment.
+
+Source, data provenance and numerical results: https://github.com/TheABZ/hydromap-ai
+
+#Hydrogeophysics #Groundwater #Geophysics #ScientificComputing #SpatialStatistics #WaterResources

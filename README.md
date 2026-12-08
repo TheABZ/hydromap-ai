@@ -8,7 +8,7 @@ A computational hydrogeophysics research prototype: an observed borehole-yield r
 - Mean baseline, inverse-distance weighting, ridge regression and random forest, with geology and elevation as the only regression predictors.
 - Random folds, grouped spatial folds at 10/15/20 km, and 2 km separation sensitivity. No tuning on held-out folds.
 - Bootstrap fit spread and explicitly synthetic electrical ambiguity demonstration.
-- 21 automated tests and a reproducible CI workflow. Test and benchmark status must be checked in Actions.
+- 21 automated tests and a reproducible CI workflow. All 21 tests passed in the [verified GitHub workflow](https://github.com/TheABZ/hydromap-ai/actions/runs/48104924236).
 - [Source register and Eruwa audit](DATA_SOURCES.md), [research paper](MANUSCRIPT.md), [LinkedIn article](ARTICLE.md).
 
 ## Reproduce
@@ -25,3 +25,6 @@ Data from Elemile et al. (2020), Table 1, attributed to Water Corporation of Ond
 
 ## Independent physics verification
 `physics.py` implements a two-layer Wenner image-series response, log-space parameter inversion, and a mass-conserving finite-volume steady confined flow model. The experiments are synthetic, not interpretations of the published boreholes. The flow solver is educational and does not replace MODFLOW or site calibration.
+
+## Verified results
+Random-split IDW R² = 0.668; all models had negative pooled R² under every tested spatial block design. This is a negative spatial-transfer result, not a drilling suitability map. [Full quantitative results](VERIFIED_RESULTS.md) and committed [observational metrics](examples/observed_metrics.json), [physics metrics](examples/physics_metrics.json) and [validation summary CSV](examples/validation_summary.csv).

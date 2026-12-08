@@ -1,0 +1,31 @@
+{
+  "data_type": "synthetic only",
+  "two_layer": {
+    "true": [
+      90,
+      650,
+      12
+    ],
+    "recovered": [
+      90.09136037938804,
+      626.3478471869759,
+      11.752119193693288
+    ],
+    "log_residual_rms": 0.02141633954804212,
+    "noise_log_sd": 0.025
+  },
+  "uniform_flow": {
+    "inflow_m3_day": 50.00000000001947,
+    "outflow_m3_day": 49.99999999998298,
+    "balance_abs_m3_day": 3.6486369481281145e-11,
+    "max_cell_residual_m3_day": 5.400124791776761e-13,
+    "max_head_error_m": 1.1652900866465643e-12,
+    "analytical_flux_m3_day": 50
+  },
+  "heterogeneous_flow": {
+    "inflow_m3_day": 80.79629471046081,
+    "outflow_m3_day": 80.796294710459,
+    "balance_abs_m3_day": 1.8189894035458565e-12,
+    "max_cell_residual_m3_day": 2.2737367544323206e-12
+  }
+}
