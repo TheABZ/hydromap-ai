@@ -1,0 +1,170 @@
+"""Exercise the deployed Pages site in Chrome. Pass --local for a local mirror."""
+
+import argparse
+from pathlib import Path
+import shutil
+import time
+from xml.etree import ElementTree
+
+from playwright.sync_api import expect, sync_playwright
+
+LIVE = "https://theabz.github.io/hydromap-ai/"
+LOCAL = "http://127.0.0.1:4173/hydromap-ai/"
+MODULES = {
+    "validation": 3,
+    "observations": 3,
+    "resistivity": 2,
+    "ambiguity": 6,
+    "flow": 2,
+}
+
+
+def wait_for_release(request, base):
+    # A push can start this job before the Pages deployment has propagated.
+    pending = {
+        f.relative_to("docs").as_posix(): f.read_bytes()
+        for f in Path("docs").rglob("*")
+        if f.is_file() and not f.name.startswith(".")
+    }
+    for retry in range(18):
+        for name in list(pending):
+            response = request.get(
+                base + name, params={"check": str(time.time_ns())}, timeout=15000
+            )
+            if response.ok and response.body() == pending[name]:
+                del pending[name]
+            response.dispose()
+        if not pending:
+            print("All published files match docs/")
+            return
+        print("Waiting for Pages", list(pending))
+        time.sleep(15)
+    raise AssertionError(f"Stale or missing Pages assets: {list(pending)}")
+
+
+def check_exports(page):
+    buttons = page.locator("[data-save]")
+    for button in buttons.all():
+        with page.expect_download() as pending:
+            button.click()
+        download = pending.value
+        raw = download.path().read_bytes()
+        kind = button.get_attribute("value")
+        if kind == "png":
+            assert raw.startswith(b"\x89PNG\r\n\x1a\n") and len(raw) > 5000
+        elif kind == "svg":
+            assert ElementTree.fromstring(raw).tag.endswith("}svg")
+        else:
+            assert b"THEABZBRAND" in raw and len(raw.splitlines()) > 4
+        download.delete()
+    return buttons.count()
+
+
+def check(browser, base, device, width, height):
+    mobile = device == "mobile"
+    ctx = browser.new_context(
+        viewport={"width": width, "height": height}, is_mobile=mobile, has_touch=mobile
+    )
+    page = ctx.new_page()
+    page.set_default_timeout(12000)
+    errors = []
+
+    def error(msg):
+        print("Browser error:", msg)
+        errors.append(msg)
+
+    page.on("pageerror", lambda e: error(str(e)))
+    page.on("response", lambda r: error((r.status, r.url)) if r.status >= 400 else None)
+    page.on("console", lambda msg: error(msg.text) if msg.type == "error" else None)
+
+    def press(selector):
+        el = page.locator(selector)
+        if mobile:
+            el.tap()
+        else:
+            el.click()
+
+    def capture(name):
+        page.evaluate("scrollTo(0,0)")
+        page.screenshot(
+            path=f"screenshots/{device}-{name}.png",
+            animations="disabled",
+            full_page=True,
+        )
+
+    try:
+        response = page.goto(base)
+        print(device, response.status, page.url)
+        assert response.ok and page.url.split("#")[0] == base
+        expect(page.locator(".stats")).to_contain_text("0.668")
+        press("#guide")
+        expect(page.locator("details:not([open])")).to_have_count(0)
+        press("#guide")
+        count = 0
+        for tab, n in MODULES.items():
+            if tab != "validation":
+                press(f'a[href="#{tab}"]')
+            expect(page.locator("nav [aria-current]")).to_have_attribute(
+                "href", "#" + tab
+            )
+            expect(page.locator("svg.plot")).to_have_count(n)
+            if tab == "validation":
+                press('[data-compare="spatial_15km_buffer2"]')
+                expect(page.locator(".stats")).to_contain_text("−0.422")
+                expect(page.locator(".legend")).to_contain_text("Excluded 1")
+                page.select_option("[data-key=site]", "8")
+                expect(page.locator(".inspect")).to_contain_text("1.255")
+            elif tab == "observations":
+                expect(page.locator("tbody tr")).to_have_count(37)
+                page.fill("[data-key=q]", "2")
+                expect(page.locator(".formula").first).to_contain_text("25.79")
+                press("[data-set=mode][value=sites]")
+                expect(page.locator("tbody tr")).to_have_count(36)
+            elif tab == "resistivity":
+                press("#invert")
+                expect(page.locator("#solver")).to_contain_text("Converged")
+                page.reload()
+                expect(page.locator("#solver")).to_contain_text("626.348")
+            elif tab == "ambiguity":
+                plot = page.locator("svg.plot").first
+                action = plot.tap if mobile else plot.click
+                action(position={"x": 105, "y": 150})
+                assert "i=" in page.url and "j=" in page.url
+                expect(page.locator(".reading")).to_have_count(6)
+            else:
+                expect(page.locator(".stats")).to_contain_text("50.000")
+                press("[data-set=grid][value=heterogeneous]")
+                expect(page.locator(".stats")).to_contain_text("80.796")
+            for theme in ["light", "dark"]:
+                expect(page.locator("html")).to_have_attribute("data-theme", theme)
+                assert page.evaluate(
+                    "document.documentElement.scrollWidth <= innerWidth"
+                )
+                capture(tab + "-" + theme)
+                press("#theme")
+            expect(page.locator("[data-save]")).to_have_count(n * 3)
+            count += check_exports(page)
+            print(device, tab, "OK", n * 3, "exports")
+        assert not errors, errors
+        print(device, count, "exports, no browser errors")
+    except Exception:
+        print(page.url, page.locator("body").inner_text()[:500])
+        capture("failure")
+        raise
+    finally:
+        ctx.close()
+
+
+if __name__ == "__main__":
+    args = argparse.ArgumentParser(description=__doc__)
+    args.add_argument("--local", action="store_true")
+    base = LOCAL if args.parse_args().local else LIVE
+    with sync_playwright() as p:
+        browser = p.chromium.launch(
+            executable_path=shutil.which("google-chrome") or shutil.which("chromium")
+        )
+        print("Chrome", browser.version)
+        wait_for_release(p.request.new_context(), base)
+        for viewport in [("desktop", 1440, 960), ("mobile", 390, 844)]:
+            check(browser, base, *viewport)
+        browser.close()
