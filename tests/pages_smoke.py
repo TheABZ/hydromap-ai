@@ -52,40 +52,60 @@ def wait_for_release(request, base):
     raise AssertionError(f"Stale or missing Pages assets: {list(pending)}")
 
 
-def check_exports(page):
-    buttons = page.locator("[data-save]")
-    for button in buttons.all():
-        with page.expect_download() as pending:
-            button.click()
-        download = pending.value
-        raw = download.path().read_bytes()
+def check_exports(page, mobile, start, stop):
+    """Verify the downloaded contents with human-paced clicks, including touch."""
+    for index in range(start, stop):
+        button = page.locator("[data-save]").nth(index)
+        name = button.get_attribute("aria-label")
         kind = button.get_attribute("value")
-        if kind == "png":
-            assert raw.startswith(b"\x89PNG\r\n\x1a\n") and len(raw) > 5000
-        elif kind == "svg":
-            assert ElementTree.fromstring(raw).tag.endswith("}svg")
-        else:
-            assert b"THEABZBRAND" in raw and len(raw.splitlines()) > 4
-        download.delete()
-    return buttons.count()
+        print(name)
+        try:
+            with page.expect_download() as pending:
+                if mobile:
+                    button.tap()
+                else:
+                    button.click()
+            download = pending.value
+            raw = download.path().read_bytes()
+            if kind == "png":
+                assert raw.startswith(b"\x89PNG\r\n\x1a\n") and len(raw) > 5000
+            elif kind == "svg":
+                assert ElementTree.fromstring(raw).tag.endswith("}svg")
+            else:
+                assert b"THEABZBRAND" in raw and len(raw.splitlines()) > 4
+            download.delete()
+        except Exception as exc:
+            raise AssertionError(
+                f"{name}: {exc} {page.locator('#toast').text_content()}"
+            ) from exc
+        # Chrome can drop repeated download requests during rapid bursts.
+        time.sleep(0.4)
+    return stop - start
 
 
 def check(browser, base, device, width, height):
     mobile = device == "mobile"
-    ctx = browser.new_context(
-        viewport={"width": width, "height": height}, is_mobile=mobile, has_touch=mobile
-    )
-    page = ctx.new_page()
-    page.set_default_timeout(12000)
     errors = []
 
     def error(msg):
         print("Browser error:", msg)
         errors.append(msg)
 
-    page.on("pageerror", lambda e: error(str(e)))
-    page.on("response", lambda r: error((r.status, r.url)) if r.status >= 400 else None)
-    page.on("console", lambda msg: error(msg.text) if msg.type == "error" else None)
+    def new_page():
+        tab = browser.new_page(
+            viewport={"width": width, "height": height},
+            is_mobile=mobile,
+            has_touch=mobile,
+        )
+        tab.set_default_timeout(12000)
+        tab.on("pageerror", lambda e: error(str(e)))
+        tab.on(
+            "response", lambda r: error((r.status, r.url)) if r.status >= 400 else None
+        )
+        tab.on("console", lambda msg: error(msg.text) if msg.type == "error" else None)
+        return tab
+
+    page = new_page()
 
     def press(selector):
         el = page.locator(selector)
@@ -114,7 +134,7 @@ def check(browser, base, device, width, height):
         expect(page.locator('[data-set=fold][value="4"]')).to_be_focused()
         expect(page.locator("details").first).not_to_have_attribute("open", "")
         press("#guide")
-        count = 0
+        scenarios = {}
         for tab, n in MODULES.items():
             if tab != "validation":
                 press(f'a[href="#{tab}"]')
@@ -168,9 +188,33 @@ def check(browser, base, device, width, height):
                 capture(tab + "-" + theme)
                 press("#theme")
             expect(page.locator("[data-save]")).to_have_count(n * 3)
-            count += check_exports(page)
-            print(device, tab, "OK", n * 3, "exports")
+            scenarios[tab] = page.url
         assert not errors, errors
+        report(f"{device}: five interactive modules and both themes passed at {base}")
+        count = 0
+        # Reopen shared scenarios in fresh browser contexts. Keep each download
+        # session to at most three charts, including the six-field ambiguity lab.
+        for tab, url in scenarios.items():
+            total = MODULES[tab] * 3
+            for start in range(0, total, 9):
+                replay = new_page()
+                try:
+                    assert replay.goto(url).ok
+                    expect(replay.locator("[data-save]")).to_have_count(total)
+                    if tab == "resistivity":
+                        expect(replay.locator("#solver")).to_contain_text("Converged")
+                    expect(replay).to_have_url(url)
+                    count += check_exports(replay, mobile, start, min(start + 9, total))
+                except Exception as exc:
+                    replay.screenshot(
+                        path=f"screenshots/{device}-{tab}-export-failure.png"
+                    )
+                    raise AssertionError(
+                        f"{tab} exports after {count} downloads: {exc}"
+                    ) from exc
+                finally:
+                    replay.close()
+        assert count == 48 and not errors, errors
         report(
             f"{device} {width}×{height}: HTTP {response.status}, 5 modules, 2 themes, {count} exports, no browser errors"
         )
@@ -183,7 +227,7 @@ def check(browser, base, device, width, height):
         capture("failure")
         raise
     finally:
-        ctx.close()
+        page.close()
 
 
 if __name__ == "__main__":
