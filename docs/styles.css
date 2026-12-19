@@ -685,7 +685,6 @@ a {
     padding: 6px;
   }
   .filter select {
-    font-size: 13px;
     padding: 5px;
   }
   .gap .label {
@@ -768,7 +767,7 @@ a {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   }
   .filter select {
-    font-size: 13px;
+    font-size: 16px;
     padding-left: 6px;
   }
   .filter .controls > label:first-child,
@@ -793,9 +792,6 @@ a {
   }
   .triple .plot text {
     font-size: 14px;
-  }
-  .save button {
-    min-height: 32px;
   }
   .seg button {
     font-size: 12px;
@@ -845,4 +841,48 @@ td.selected {
   background: var(--tint);
   color: var(--accent);
   font-weight: 700;
+}
+
+/* Never pair an invalid measurement with a result from the previous input. */
+.field-error {
+  display: none;
+  color: var(--warn);
+  font-size: 13px;
+  margin-top: 6px;
+}
+input:invalid {
+  border-color: var(--warn);
+}
+input:invalid + .field-error {
+  display: block;
+}
+.controls:has(input:invalid) + .formula,
+.card:has(#invert):has(input:invalid) #solver,
+.card:has(#invert):has(input:invalid) + .columns,
+.card:has(#invert):has(input:invalid) ~ .columns:last-child .card:last-child .formula {
+  display: none;
+}
+.seg button:focus-visible {
+  outline-offset: -3px;
+}
+@media (max-width: 767px) {
+  .save button {
+    min-height: 40px;
+    min-width: 42px;
+  }
+  .seg button {
+    min-height: 44px;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+  }
+  summary:before {
+    margin-right: 0;
+  }
+  .heading {
+    gap: 10px;
+  }
 }

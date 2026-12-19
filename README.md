@@ -26,6 +26,8 @@ node --test tests/web/*.test.mjs
 
 The Python scripts write figures, predictions and diagnostics to `results/`. The Linux reference lock records the tested environment. `requirements.txt` contains supported ranges. To refresh browser data, run `python scripts/export_workbench.py` and rerun the Node tests. Review the fixture diff before committing. The browser recomputes mean and IDW predictions, scores and synthetic physics. It replays ridge, forest and bootstrap results from Python.
 
+The [live Pages check](https://github.com/TheABZ/hydromap-ai/actions/workflows/pages-smoke.yml) verifies the published files against the checkout and tests all five modules in desktop and touch Chrome. Each run includes light and dark screenshots in the **live-pages** artifact. For a local run, install Playwright 1.62.0 with Chrome or Chromium and serve the site at `http://127.0.0.1:4173/hydromap-ai/`. Run `python tests/pages_smoke.py --local`.
+
 ## Evidence and limits
 
 The observed table adapts [Elemile et al. (2020), Table 1](https://doi.org/10.1088/1755-1315/445/1/012022), credited to the Water Corporation of Ondo State, Nigeria, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). We transcribed and flagged records, then averaged coincident coordinates for evaluation. The original metre grid has an unconfirmed zone and datum. No failed wells, field resistivity or water chemistry are available. These examples cannot establish drilling success, safe water or sustainable abstraction. The data attribution applies to the source table. No software licence has been selected.

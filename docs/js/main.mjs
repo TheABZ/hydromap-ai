@@ -86,12 +86,25 @@ function run(task, args) {
   };
   w.postMessage({ task, args });
 }
+// Keep both open and closed overrides through partial worker renders.
+const guides = new Map();
 function render(live) {
   if (!data) return;
-  const key = document.activeElement?.dataset.key;
-  const open = [...app.querySelectorAll('details[open]')].map(
-    (t) => t.closest('section').querySelector('h2')?.textContent,
-  );
+  const focused = document.activeElement;
+  const { key, set, compare, reset } = focused.dataset;
+  const selector = key
+    ? `[data-key="${key}"]`
+    : set
+      ? `[data-set="${set}"][value="${focused.value}"]`
+      : compare
+        ? `[data-compare="${compare}"]`
+        : reset
+          ? `[data-reset="${reset}"]`
+          : null;
+  app.querySelectorAll('details').forEach((guide, index) => {
+    guides.set(app.dataset.tab + index, guide.open);
+  });
+  app.dataset.tab = s.tab;
   charts.length = 0;
   const views = { validation, observations, resistivity, ambiguity, flow: hydraulic };
   const html = views[s.tab](s, data, s.tab === 'flow' ? flow : fit);
@@ -103,15 +116,13 @@ function render(live) {
     app
       .querySelectorAll('.formula,.card:has(.plot),#solver')
       .forEach((node, i) => node.replaceWith(nodes[i]));
-    if ($('invert')) $('invert').disabled = false;
+    if ($('invert'))
+      $('invert').disabled = !!$('invert').closest('.controls').querySelector(':invalid');
   } else app.innerHTML = html;
-  if (s.guides === 'hide')
-    app
-      .querySelectorAll('details')
-      .forEach(
-        (t) => (t.open = open.includes(t.closest('section').querySelector('h2')?.textContent)),
-      );
-  if (key && !live) app.querySelector('[data-key="' + key + '"]')?.focus({ preventScroll: true });
+  app.querySelectorAll('details').forEach((guide, index) => {
+    guide.open = guides.get(s.tab + index) ?? s.guides === 'show';
+  });
+  if (selector && !live) app.querySelector(selector)?.focus({ preventScroll: true });
   sync();
   if (s.tab === 'flow' && !flow)
     run('flow', [data.flow.map((t) => (s.grid === 'uniform' ? 10 : t.T_m2_day)), s.left, s.right]);
@@ -133,11 +144,16 @@ $('theme').onclick = () => {
 };
 $('guide').onclick = () => {
   s.guides = s.guides === 'hide' ? 'show' : 'hide';
+  guides.clear();
   app.querySelectorAll('details').forEach((t) => (t.open = s.guides === 'show'));
   mast();
   sync();
 };
 $('copy').onclick = async () => {
+  if (app.querySelector('input:invalid')) {
+    app.querySelector('input:invalid').reportValidity();
+    return;
+  }
   try {
     await navigator.clipboard.writeText(location.href);
     notice('Link copied');
@@ -160,14 +176,17 @@ app.oninput = ({ target: t }) => {
   if (t.type === 'range')
     t.parentNode.firstChild.textContent =
       t.parentNode.firstChild.textContent.split(' · ')[0] + ' · ' + t.value;
-  if (t.type === 'number' && t.validity.valid) change(t.dataset.key, t.value, true);
+  if (t.type === 'number') {
+    t.setAttribute('aria-invalid', String(!t.validity.valid));
+    if (t.validity.valid) change(t.dataset.key, t.value, true);
+    else if (t.closest('.controls').querySelector('#invert')) {
+      stop();
+      $('invert').disabled = true;
+    }
+  }
 };
 app.onchange = ({ target: t }) => {
-  if (!t.reportValidity()) {
-    t.value = s[t.dataset.key];
-    return;
-  }
-  if (t.type !== 'number') change(t.dataset.key, t.value);
+  if (t.type !== 'number' && t.reportValidity()) change(t.dataset.key, t.value);
 };
 app.onclick = async (e) => {
   const t = e.target.closest('button,[data-site]');
@@ -192,7 +211,12 @@ app.onclick = async (e) => {
       change('left', 20);
     }
     if (t.id === 'invert') {
-      if (![...app.querySelectorAll('input')].every((input) => input.reportValidity())) return;
+      if (
+        ![...t.closest('.controls').querySelectorAll('input')].every((input) =>
+          input.reportValidity(),
+        )
+      )
+        return;
       t.disabled = true;
       $('solver').textContent = 'Fitting in log space…';
       run('invert', [

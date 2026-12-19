@@ -1,6 +1,7 @@
 """Exercise the deployed Pages site in Chrome. Pass --local for a local mirror."""
 
 import argparse
+import os
 from pathlib import Path
 import shutil
 import time
@@ -19,6 +20,15 @@ MODULES = {
 }
 
 
+def report(text, level="notice"):
+    """Keep test outcomes readable on the Actions check, including on failures."""
+    if os.getenv("GITHUB_ACTIONS"):
+        text = str(text).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        print(f"::{level}::{text}")
+    else:
+        print(text)
+
+
 def wait_for_release(request, base):
     # A push can start this job before the Pages deployment has propagated.
     pending = {
@@ -35,7 +45,7 @@ def wait_for_release(request, base):
                 del pending[name]
             response.dispose()
         if not pending:
-            print("All published files match docs/")
+            report("All published files match docs/")
             return
         print("Waiting for Pages", list(pending))
         time.sleep(15)
@@ -99,6 +109,10 @@ def check(browser, base, device, width, height):
         expect(page.locator(".stats")).to_contain_text("0.668")
         press("#guide")
         expect(page.locator("details:not([open])")).to_have_count(0)
+        page.locator("summary").first.click()
+        page.locator('[data-set=fold][value="4"]').press("Enter")
+        expect(page.locator('[data-set=fold][value="4"]')).to_be_focused()
+        expect(page.locator("details").first).not_to_have_attribute("open", "")
         press("#guide")
         count = 0
         for tab, n in MODULES.items():
@@ -116,11 +130,19 @@ def check(browser, base, device, width, height):
                 expect(page.locator(".inspect")).to_contain_text("1.255")
             elif tab == "observations":
                 expect(page.locator("tbody tr")).to_have_count(37)
+                page.fill("[data-key=s]", "0")
+                expect(page.locator(".formula").first).to_be_hidden()
+                expect(page.locator("[data-key=s] + .field-error")).to_be_visible()
+                page.fill("[data-key=s]", "6.7")
                 page.fill("[data-key=q]", "2")
                 expect(page.locator(".formula").first).to_contain_text("25.79")
                 press("[data-set=mode][value=sites]")
                 expect(page.locator("tbody tr")).to_have_count(36)
             elif tab == "resistivity":
+                page.fill("[data-key=h]", "0")
+                expect(page.locator("#invert")).to_be_disabled()
+                expect(page.locator("svg.plot").first).to_be_hidden()
+                page.fill("[data-key=h]", "10")
                 press("#invert")
                 expect(page.locator("#solver")).to_contain_text("Converged")
                 page.reload()
@@ -133,8 +155,11 @@ def check(browser, base, device, width, height):
                 expect(page.locator(".reading")).to_have_count(6)
             else:
                 expect(page.locator(".stats")).to_contain_text("50.000")
+                page.locator("summary").last.click()
                 press("[data-set=grid][value=heterogeneous]")
                 expect(page.locator(".stats")).to_contain_text("80.796")
+                expect(page.locator("details").last).to_have_attribute("open", "")
+                page.locator("summary").last.click()
             for theme in ["light", "dark"]:
                 expect(page.locator("html")).to_have_attribute("data-theme", theme)
                 assert page.evaluate(
@@ -146,8 +171,14 @@ def check(browser, base, device, width, height):
             count += check_exports(page)
             print(device, tab, "OK", n * 3, "exports")
         assert not errors, errors
-        print(device, count, "exports, no browser errors")
-    except Exception:
+        report(
+            f"{device} {width}×{height}: HTTP {response.status}, 5 modules, 2 themes, {count} exports, no browser errors"
+        )
+    except Exception as exc:
+        report(
+            f"{device} {page.url}: {type(exc).__name__} {str(exc)[:1500]} {errors[:3]}",
+            "error",
+        )
         print(page.url, page.locator("body").inner_text()[:500])
         capture("failure")
         raise
@@ -165,6 +196,12 @@ if __name__ == "__main__":
         )
         print("Chrome", browser.version)
         wait_for_release(p.request.new_context(), base)
+        failures = []
         for viewport in [("desktop", 1440, 960), ("mobile", 390, 844)]:
-            check(browser, base, *viewport)
+            try:
+                check(browser, base, *viewport)
+            except Exception as exc:
+                failures.append(exc)
+        if failures:
+            raise ExceptionGroup("Live browser checks failed", failures)
         browser.close()

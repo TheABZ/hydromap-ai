@@ -12,7 +12,7 @@ export const opt = (k, list, value) =>
     .join('')}</select>`;
 export const select = (k, label, list, s) => `<label>${label}${opt(k, list, s[k])}</label>`;
 export const num = (k, label, s, slider = false) =>
-  `<label>${label}${slider ? ' · ' + s[k] : ''}<input type="${slider ? 'range' : 'number'}" data-key="${k}" min="${ranges[k][0]}" max="${ranges[k][1]}" step="${slider ? 1 : 'any'}" value="${s[k]}" required></label>`;
+  `<label>${label}${slider ? ' · ' + s[k] : ''}<input type="${slider ? 'range' : 'number'}" data-key="${k}" min="${ranges[k][0]}" max="${ranges[k][1]}" step="${slider ? 1 : 'any'}" value="${s[k]}" required><span class="field-error" role="alert">Enter a value from ${ranges[k][0]} to ${ranges[k][1]}.</span></label>`;
 export const options = (k, list, s) =>
   `<div class="seg">${Object.entries(list)
     .map(
