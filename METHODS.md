@@ -34,3 +34,27 @@ Both west and east boundary rates use a positive eastward convention. The legacy
 [manifest.json](docs/data/manifest.json) records inputs, versions, seeds and SHA-256 digests. New fold IDs are one-based throughout the workbench and generated outputs. Historical [examples](examples/) preserve the original zero-based summaries and fixed-series physics run. Last digits in current synthetic diagnostics can differ. Never refresh a baseline solely to silence a test failure.
 
 The Node suite checks input hashes, every partition and prediction key, reference metrics within 10⁻¹⁰, sampled conceptual fields, fitted curves and hydraulic heads. The [manuscript](MANUSCRIPT.md) provides the original experiment design. The scientific scope excludes site selection, aquifer reserve estimation, recharge and transient pumping.
+
+## Additional browser experiments
+
+### Survey validation
+
+The Ondo reference partitions and fits remain frozen. For imported surveys, use a single projected metre grid. Group identical numeric (x, y) pairs before assigning folds. Compute the arithmetic mean of discharge and average available elevations at each site. Conflicting geology labels become MIXED. The raw table retains every measurement. Drawdown, when present, must be positive. Capacity is computed per test and a screen longer than total depth is flagged without removing the record.
+
+Set the block width to one quarter of the larger coordinate range, anchored at minimum x and y. Assign sites by floor division. Use the smaller of five or the number of occupied blocks for all designs. A deterministic shuffle (seed 42) breaks ties before whole groups are placed largest first into the least populated fold. Each site is its own group for random CV. Spatial CV keeps blocks intact. Buffered CV uses the same test blocks and excludes training locations strictly closer than one third of the width to any test site. If necessary, cap this common radius at the smallest across folds of the greatest nearest-test distance among candidate training sites. This keeps at least one training site in every fold. The map reports the actual distances. Inspect the counts, especially if a buffer removes no sites.
+
+The Alluvial Basin and Fractured Ridge benchmarks use the same 60 paired locations and small deterministic fluctuations. One field uses a broad Gaussian basin, the other a narrow diagonal Gaussian ridge. These illustrative fields and block widths are independent of the Ondo geology and cannot establish an optimal separation distance.
+
+### Electrode geometry and layered resistivity
+
+Let p and q be the near and far current-to-potential electrode offsets. The geometric factor is πpq/(q − p). Wenner uses p = a and q = 2a. For a symmetric Schlumberger array use L = AB/2 and l = MN/2, with p = L − l, q = L + l. The two-column importer assumes one fixed l/L for all rows. The two-layer series uses each offset pair in the image potential difference. For the synthetic Schlumberger example, apply the original multiplicative noise factors to freshly calculated Schlumberger responses at the reference spacings.
+
+For three horizontal isotropic layers, start with the basement transform R = ρ₃. For layers i = 2 then 1, with t = tanh(λhᵢ), update R = ρᵢ(R + ρᵢt)/(ρᵢ + Rt). The surface response is pq/(q − p) times the integral of R(λ)[J₀(λp) − J₀(λq)] over nonnegative wavenumber λ. The browser samples each radial potential on a logarithmic grid. The committed J₀ weights come from the Fourier transform of the log kernel, using the Mellin identity for J₀ at 1 + iω. Reproduce them with `python scripts/hankel_filter.py` in the reference environment. Tests compare merged layers against the adaptive image solver and distinct layers against independent SciPy quadrature. Curves are sampled at 81 log-spaced points. CSV residuals and inversion use the measurement spacings.
+
+H denotes ρ₁ > ρ₂ < ρ₃, K denotes ρ₁ < ρ₂ > ρ₃, A increases and Q decreases. Equal adjacent resistivities merge interfaces. Layer ordering alone does not guarantee a visible extremum within the measured range. Only the two-layer model is inverted.
+
+### Well and flux convention
+
+The well subtracts Q (m³/day) from the right-hand side of its containing cell. Positive Q extracts and negative Q injects. Coordinates increase east and north from the southwest corner. The signed imbalance is west − east − Q, reported as an absolute value. The same local and global residual tolerances apply to both well and reference solutions. The drawdown field equals unpumped head minus pumped head. Cell heads cannot resolve a well radius, skin or well losses.
+
+For each axis, average the two signed face rates and divide by the face width to obtain depth-integrated Darcy flux −T∇H in m²/day. The display compresses arrow lengths. The CSV contains both components at full precision. Sealed boundary faces have zero normal rate. Equipotentials use marching squares with bilinear saddle resolution so closed depressions and mounds can have multiple crossings per grid row.

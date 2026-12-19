@@ -14,16 +14,28 @@ export const models = {
   forest: 'Random forest',
 };
 const options = {
+  scenario: ['ondo', 'alluvial', 'ridge', 'local'],
+  array: ['wenner', 'schlumberger'],
+  earth: ['two', 'three'],
+  sound: ['reference', 'local'],
+  well: ['off', 'on'],
+  vectors: ['off', 'on'],
   fit: ['off', 'on'],
   theme: ['light', 'dark'],
   guides: ['hide', 'show'],
-  scheme: Object.keys(designs),
+  scheme: [...Object.keys(designs), 'block', 'buffered'],
   model: Object.keys(models),
   mode: ['raw', 'sites'],
   grid: ['uniform', 'heterogeneous'],
   noise: ['noisy', 'clean'],
 };
 export const ranges = {
+  wx: [1, 199, 100],
+  wy: [1, 99, 50],
+  rate: [-250, 250, 60],
+  r3: [10, 5000, 80],
+  h2: [0.1, 200, 25],
+  ratio: [0.001, 0.2, 0.1],
   fold: [1, 5, 3],
   q: [0, 100, 1.1],
   s: [0.01, 500, 6.7],
@@ -36,7 +48,7 @@ export const ranges = {
   j: [0, 69, 17],
   left: [0, 40, 20],
   right: [0, 40, 10],
-  site: [1, 37, 4],
+  site: [1, 1000, 4],
 };
 export function restore(url) {
   const u = new URL(url),
@@ -49,11 +61,20 @@ export function restore(url) {
     const x = u.searchParams.get(k)?.trim(),
       n = Number(x);
     v[k] =
-      x && n >= lo && n <= hi && (!['fold', 'i', 'j', 'site'].includes(k) || Number.isInteger(n))
+      x &&
+      n >= lo &&
+      n <= hi &&
+      (!['fold', 'i', 'j', 'site', 'left', 'right', 'wx', 'wy', 'rate'].includes(k) ||
+        Number.isInteger(n))
         ? n
         : def;
   }
-  if (v.site === 18) v.site = 8;
+  if (v.scenario === 'ondo') {
+    if (v.site === 18) v.site = 8;
+    if (v.site > 37) v.site = 4;
+    if (!Object.hasOwn(designs, v.scheme)) v.scheme = 'random';
+  }
+  if (v.earth === 'three') v.fit = 'off';
   return v;
 }
 export function share(url, state) {

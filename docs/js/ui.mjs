@@ -2,7 +2,13 @@
 import { esc } from './exports.mjs';
 import { ranges } from './state.mjs';
 export const charts = [];
-export const fmt = (x, n = 3) => (x == null ? '—' : x.toFixed(n).replace('-', '−'));
+export const fmt = (x, n = 3) =>
+  x == null
+    ? '—'
+    : (Math.abs(x) >= 1e5 || (x !== 0 && Math.abs(x) < 10 ** -n)
+        ? x.toExponential(2)
+        : x.toFixed(n)
+      ).replace('-', '−');
 export const opt = (k, list, value) =>
   `<select data-key="${k}">${Object.entries(list)
     .map(
@@ -29,7 +35,7 @@ export const intro = (tag, title, description, extra = '') =>
 export const panel = (s, title, body, note) =>
   `<section class="card"><h2>${title}</h2>${body}${guide(s, note)}</section>`;
 export function chart(s, title, meta, plot, rows, note, top = '', bottom = '') {
-  if (s.tab === 'observations' || s.tab === 'validation')
+  if (s.scenario === 'ondo' && (s.tab === 'observations' || s.tab === 'validation'))
     meta +=
       ' · Adapted from Table 1, Water Corporation of Ondo State, CC BY 3.0 · DOI 10.1088/1755-1315/445/1/012022';
   const id = charts.push({ ...plot, title, meta, rows }) - 1;

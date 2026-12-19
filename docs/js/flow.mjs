@@ -1,13 +1,15 @@
 /** @author Gabriel Chiazor Unomah (THEABZBRAND) */
+import { darcy, face, wellCell, nx, ny } from './flow/flux.mjs';
 // Cell-centred, square 2.5 m cells. Both boundary rates are positive eastward.
 const dot = (a, b) => {
   let s = 0;
   for (let i = 0; i < a.length; i++) s += a[i] * b[i];
   return s;
 };
-export function flow(T, left = 20, right = 10) {
-  const nx = 80,
-    n = 3200;
+export function flow(T, left = 20, right = 10, well = null) {
+  const n = nx * ny,
+    cell = well ? wellCell(well) : -1,
+    rate = well?.rate ?? 0;
   if (
     T.length !== n ||
     !T.every((t) => Number.isFinite(t) && t > 0 && t <= 1e6) ||
@@ -24,7 +26,7 @@ export function flow(T, left = 20, right = 10) {
     r = vector(),
     p = vector(),
     Ap = vector();
-  const face = (a, b) => Math.min(a, b) * (2 / (1 + Math.min(a, b) / Math.max(a, b)));
+
   for (let i = 0; i < n; i++) {
     const j = i % nx;
     if (j < nx - 1) east[i] = face(T[i], T[i + 1]);
@@ -34,6 +36,7 @@ export function flow(T, left = 20, right = 10) {
     b[i] = boundary * (j ? right : left);
     H[i] = left + ((right - left) * (j + 0.5)) / nx;
   }
+  if (well) b[cell] -= rate;
   function apply(x, out) {
     for (let i = 0; i < n; i++)
       out[i] =
@@ -72,7 +75,19 @@ export function flow(T, left = 20, right = 10) {
     const j = i + nx - 1;
     eastRate += 2 * T[j] * (H[j] - right);
   }
-  const balance = Math.abs(west - eastRate);
+  const balance = Math.abs(west - eastRate - rate);
   if (!(maxResidual < 1e-8 && balance < 1e-8)) throw Error('Flow failed conservation checks');
-  return { H, west, east: eastRate, balance, maxResidual, iterations };
+  const baseline = well && rate ? flow(T, left, right).H : H;
+  return {
+    H,
+    ...darcy(T, H, left, right),
+    cell,
+    rate,
+    drawdown: baseline.map((v, i) => v - H[i]),
+    west,
+    east: eastRate,
+    balance,
+    maxResidual,
+    iterations,
+  };
 }

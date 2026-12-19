@@ -1,5 +1,6 @@
 /** @author Gabriel Chiazor Unomah (THEABZBRAND) */
 import { positive, mean } from './science.mjs';
+import { distances } from './resistivity/arrays.mjs';
 export function layers(h, rho) {
   positive(h, rho);
   return [h / rho, h * rho];
@@ -8,9 +9,10 @@ export function wenner(a, r) {
   positive(a, r);
   return 2 * Math.PI * a * r;
 }
-export function forward(a, r, b, h, limit = 50000) {
+export function forward(a, r, b, h, limit = 50000, array = 'wenner', ratio = 0.1) {
   positive(a, r, b, h);
   if (!Number.isInteger(limit) || limit < 1 || limit > 100000) throw Error('Invalid term budget');
+  const [near, far] = distances(array, ratio);
   const q = Math.min(r, b) / Math.max(r, b),
     k = (Math.sign(b - r) * (1 - q)) / (1 + q);
   if (Math.abs(k) >= 1) throw Error('Unresolvable contrast');
@@ -19,10 +21,10 @@ export function forward(a, r, b, h, limit = 50000) {
     power = 1;
   for (let n = 1; n <= limit + 1; n++) {
     const z = (h / a) * (2 * n),
-      u = Math.hypot(1, z),
-      v = Math.hypot(2, z);
+      u = Math.hypot(near, z),
+      v = Math.hypot(far, z);
     power *= k;
-    const term = (12 * power) / u / v / (u + v);
+    const term = (2 * near * far * (near + far) * power) / u / v / (u + v);
     // Monotonically decreasing geometry gives a geometric or alternating tail bound.
     if (
       Math.abs(term) / (k > 0 ? 1 - k : 1) <= 1e-13 * sum &&
@@ -57,7 +59,7 @@ export const bounds = [
   [10, 5000],
   [0.1, 200],
 ];
-export function invert(a, y, initial = [150, 500, 10]) {
+export function invert(a, y, initial = [150, 500, 10], array = 'wenner', ratio = 0.1) {
   const distinct = new Set(a).size;
   if (
     a.length !== y.length ||
@@ -70,7 +72,7 @@ export function invert(a, y, initial = [150, 500, 10]) {
   positive(...a, ...y, ...initial);
   const clamp = (x, i) => Math.max(Math.log(bounds[i][0]), Math.min(Math.log(bounds[i][1]), x));
   const residual = (x) =>
-    a.map((s, i) => Math.log(forward(s, ...x.map(Math.exp))) - Math.log(y[i]));
+    a.map((s, i) => Math.log(forward(s, ...x.map(Math.exp), 50000, array, ratio)) - Math.log(y[i]));
   const jac = (x, e) =>
     x.map((_, j) =>
       residual(x.map((v, i) => v + (i === j ? 1e-5 : 0))).map((v, i) => (v - e[i]) / 1e-5),

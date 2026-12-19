@@ -1,4 +1,5 @@
 /** @author Gabriel Chiazor Unomah (THEABZBRAND) */
+import { contours, overlay } from './flow/overlay.mjs';
 import { esc } from './exports.mjs';
 export const teal = '#08766e',
   amber = '#ae561a',
@@ -24,28 +25,32 @@ export function axes(
   yd,
   xlabel,
   ylabel,
-  { w = 500, h = 300, xt = ticks(...xd), yt = ticks(...yd), log = false } = {},
+  {
+    w = 500,
+    h = 300,
+    xt = ticks(...xd),
+    yt = ticks(...yd),
+    log = false,
+    margin = yt.some((t) => String(t).length > 4) ? 93 : 65,
+    right = xt.some((t) => String(t).length > 4) ? 40 : 22,
+  } = {},
 ) {
   const f = (v) => (log ? Math.log(v) : v);
   const scale =
     ([lo, hi], a, b) =>
     (v) =>
       a + ((f(v) - f(lo)) / (f(hi) - f(lo))) * (b - a);
-  const margin = yt.some((t) => String(t).length > 4) ? 93 : 65;
-  const x = scale(xd, margin, w - 22),
+  const tickText = (v) =>
+    v !== 0 && (Math.abs(v) < 0.01 || Math.abs(v) >= 1e5)
+      ? v.toExponential(1).replace('e+', 'e')
+      : v;
+  const x = scale(xd, margin, w - right),
     y = scale(yd, h - 54, 17);
   let body =
-    xt.map((v) => line(x(v), 17, x(v), h - 54) + text(x(v), h - 33, v)).join('') +
+    xt.map((v) => line(x(v), 17, x(v), h - 54) + text(x(v), h - 33, tickText(v))).join('') +
     yt
       .map(
-        (v) =>
-          line(margin, y(v), w - 22, y(v)) +
-          text(
-            margin - 9,
-            y(v) + 5,
-            Math.abs(v) > 0 && Math.abs(v) < 0.01 ? v.toExponential(0) : v,
-            'end',
-          ),
+        (v) => line(margin, y(v), w - right, y(v)) + text(margin - 9, y(v) + 5, tickText(v), 'end'),
       )
       .join('');
   body +=
@@ -54,7 +59,8 @@ export function axes(
   return { x, y, w, h, body };
 }
 export function bars(items, unit) {
-  const w = 490,
+  const w = items.some(([v]) => String(v).length > 11) ? 560 : 490,
+    start = w - 367,
     h = items.length * 34 + 35,
     peak = Math.max(...items.map((x) => x[1]), 1);
   return {
@@ -64,9 +70,9 @@ export function bars(items, unit) {
       items
         .map(
           ([label, v], i) =>
-            text(112, 24 + i * 34, label, 'end') +
-            rect(123, 10 + i * 34, (v / peak) * 300, 17, teal) +
-            text(133 + (v / peak) * 300, 24 + i * 34, v, 'start'),
+            text(start - 11, 24 + i * 34, label, 'end') +
+            rect(start, 10 + i * 34, (v / peak) * 300, 17, teal) +
+            text(start + 10 + (v / peak) * 300, 24 + i * 34, v, 'start'),
         )
         .join('') + text(w / 2, h - 4, unit),
   };
@@ -100,7 +106,7 @@ function color(t) {
     ')'
   );
 }
-export function heat(values, nx, ny, unit, { i, j, contour = false } = {}) {
+export function heat(values, nx, ny, unit, { i, j, contour = false, flux, vectors } = {}) {
   const lo = Math.min(...values),
     hi = Math.max(...values),
     span = hi - lo;
@@ -122,25 +128,8 @@ export function heat(values, nx, ny, unit, { i, j, contour = false } = {}) {
       d ? `<path shape-rendering="crispEdges" fill="${color(b / 80)}" d="${d}"/>` : '',
     )
     .join('');
-  if (contour && span > 1e-10) {
-    // Linear crossings along each horizontal row for the two monotone benchmark fields.
-    for (let level = 1; level < 10; level++) {
-      const v = lo + (level * span) / 10,
-        pts = [];
-      for (let row = 0; row < ny; row++) {
-        for (let col = 1; col < nx; col++) {
-          const k = row * nx + col,
-            a = values[k - 1],
-            b = values[k];
-          if (a !== b && (v - a) * (v - b) <= 0) {
-            pts.push([X(col - 1 + (v - a) / (b - a)), Y(row)]);
-            break;
-          }
-        }
-      }
-      if (pts.length > 1) body += path(pts, '#ffffff', 1.4);
-    }
-  }
+  if (contour && span > 1e-10) body += contours(values, nx, ny, X, Y, lo, span);
+  if (flux) body += overlay(flux, X, Y, vectors);
   if (i !== undefined)
     body +=
       line(L, Y(j), L + s * nx, Y(j), 'white', '4 2', 1.5) +

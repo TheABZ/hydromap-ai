@@ -83,6 +83,134 @@ def check_exports(page, mobile, start, stop):
     return stop - start
 
 
+def check_upgrades(page, mobile, press, capture):
+    """Exercise both import routes without sending field measurements to Pages."""
+
+    def verify_csv(title, *terms):
+        with page.expect_download() as event:
+            press(f'button[aria-label="Download {title} CSV"]')
+        download = event.value
+        raw = download.path().read_text()
+        assert "THEABZBRAND" in raw and all(term in raw for term in terms)
+        assert "Ondo" not in raw
+        download.delete()
+
+    def themes(name):
+        for theme in ("light", "dark"):
+            expect(page.locator("html")).to_have_attribute("data-theme", theme)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            assert not page.locator("svg.plot").evaluate_all(
+                "plots => plots.some(p => /NaN|Infinity|undefined/.test(p.innerHTML))"
+            )
+            capture(name + "-" + theme)
+            press("#theme")
+
+    def upload(kind, csv, paste=False):
+        press(f'[data-upload="{kind}"]')
+        if paste:
+            page.fill("#csv-text", csv)
+        else:
+            page.set_input_files(
+                "#csv-file",
+                {
+                    "name": "measurements.csv",
+                    "mimeType": "text/csv",
+                    "buffer": csv.encode(),
+                },
+            )
+        press("#apply-csv")
+        expect(page.locator("dialog")).to_have_count(0)
+
+    press("[data-set=well][value=on]")
+    expect(page.locator(".well-summary")).to_contain_text("Drawdown")
+    press("[data-set=vectors][value=on]")
+    expect(page.locator(".vectors path").first).to_be_visible()
+    for k, v in [("wx", "72"), ("wy", "63"), ("rate", "95")]:
+        page.locator(f"[data-key={k}]").fill(v)
+    expect(page.locator(".well-summary")).to_contain_text("95 m³/day")
+    expect(page.locator(".well-summary")).to_contain_text("71.25, 63.75")
+    expect(page.locator(".well")).to_have_count(1)
+    themes("pumping")
+    verify_csv("Hydraulic head", "qx_m2_day", "withdrawal_m3_day", "drawdown_m")
+    plot = page.locator(".flow-maps svg.plot").first
+    action = plot.tap if mobile else plot.click
+    action(position={"x": 130, "y": 85})
+    expect(page.locator(".well-summary")).not_to_contain_text("71.25, 63.75")
+    page.locator("[data-key=rate]").fill("-65")
+    expect(page.locator(".well-summary")).to_contain_text("Rise")
+    page.reload()
+    expect(page.locator(".well-summary")).to_contain_text("-65")
+    press('a[href="#validation"]')
+    for scenario in ("alluvial", "ridge"):
+        page.select_option("[data-key=scenario]", scenario)
+        expect(page.locator(".source")).to_contain_text("60 sites")
+        page.select_option("[data-key=scheme]", "buffered")
+        expect(page.locator(".legend")).to_contain_text("Excluded 3")
+        expect(page.locator("[data-key=model] option")).to_have_count(2)
+    themes("ridge")
+    csv = """x,y,discharge,drawdown,elevation,geology,total_depth,screen_length
+0,0,2,4,99,"Sand, fine",50,53
+0,0,4,6,102,Clay,60,20
+100,160,0.1,,20,Clay,40,10
+140,260,3,8,25,Rock,50,12
+300,240,8,10,56,Rock,80,34
+480,10,4,5,23,Sand,90,6
+520,800,2,5,22,<img>,90,6
+600,500,5,5,10,Sand,77,5"""
+    press("[data-upload=boreholes]")
+    page.fill("#csv-text", "x,y,discharge\n1,2,-4")
+    press("#apply-csv")
+    expect(page.locator("#import-status")).to_contain_text("invalid discharge")
+    press("dialog [value=cancel]")
+    upload("boreholes", csv)
+    expect(page.locator(".source")).to_contain_text("7 sites")
+    for design in ("random", "block", "buffered"):
+        page.select_option("[data-key=scheme]", design)
+        expect(page.locator(".stats")).to_contain_text("RMSE")
+    page.select_option("[data-key=model]", "mean")
+    expect(page.locator("td.selected")).to_have_count(1)
+    assert "Sand" not in page.url
+    themes("local-validation")
+    verify_csv("Borehole sites", "Custom boreholes", "Training mean", "nearest_train_m")
+    press('a[href="#observations"]')
+    expect(page.locator("tbody tr")).to_have_count(8)
+    expect(page.locator("tbody tr").first).to_contain_text("43.20")
+    expect(page.locator("#app")).to_contain_text("Screen length exceeds total depth")
+    expect(page.locator("#app img")).to_have_count(0)
+    themes("local-observations")
+    verify_csv(
+        "Source records", "43.2", "Sand, fine", "Screen length exceeds total depth"
+    )
+    press("[data-set=mode][value=sites]")
+    expect(page.locator("tbody tr")).to_have_count(7)
+    upload("boreholes", "0,0,5\n200,40,2\n400,50,4", paste=True)
+    expect(page.locator("tbody tr")).to_have_count(3)
+    press("[data-clear=boreholes]")
+    expect(page.locator("tbody tr")).to_have_count(37)
+    press('a[href="#resistivity"]')
+    measurements = "spacing,rho_a\n1,90\n3,91\n5,94\n10,111\n20,181\n50,310\n120,490"
+    upload("sounding", measurements, paste=True)
+    press("#invert")
+    expect(page.locator("#solver")).to_contain_text("7 distinct spacings")
+    press("[data-set=array][value=schlumberger]")
+    upload("sounding", measurements)
+    press("#invert")
+    expect(page.locator("#solver")).to_contain_text("7 distinct spacings")
+    themes("sounding")
+    verify_csv("Schlumberger response", "Local sounding", "MN/AB", "log_error")
+    press("[data-set=earth][value=three]")
+    for preset in ("A", "Q", "K", "H"):
+        press(f"[data-set=preset][value={preset}]")
+        expect(page.locator("#solver")).to_contain_text(preset + " curve")
+    page.fill("[data-key=h2]", "14")
+    expect(page.locator("svg.plot")).to_have_count(2)
+    themes("three-layer")
+    verify_csv("Schlumberger response", "(H)", "10, 14")
+    page.reload()
+    expect(page.locator(".kicker")).to_contain_text("Synthetic")
+    expect(page.locator("#solver")).to_contain_text("H curve")
+
+
 def check(browser, base, device, width, height):
     mobile = device == "mobile"
     errors = []
@@ -191,6 +319,11 @@ def check(browser, base, device, width, height):
             scenarios[tab] = page.url
         assert not errors, errors
         report(f"{device}: five interactive modules and both themes passed at {base}")
+        check_upgrades(page, mobile, press, capture)
+        assert not errors, errors
+        report(
+            f"{device}: both import routes, synthetic surveys, both arrays, three layers, pumping, injection and 5 additional CSV exports passed"
+        )
         count = 0
         # Reopen shared scenarios in fresh browser contexts. Keep each download
         # session to at most three charts, including the six-field ambiguity lab.

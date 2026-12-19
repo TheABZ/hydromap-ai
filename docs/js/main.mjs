@@ -7,6 +7,14 @@ import { validation } from './validation.mjs';
 import { observations } from './observations.mjs';
 import { resistivity, ambiguity, hydraulic } from './labs.mjs';
 
+import { importData } from './observations/import.mjs';
+import { soundingSamples } from './resistivity/forward.mjs';
+import { presets } from './resistivity/view.mjs';
+
+const surveys = new Map();
+let localSound;
+const boreholeView = () => ['validation', 'observations'].includes(s.tab);
+const soundRows = () => (s.sound === 'local' ? localSound : data.sounding);
 const $ = (id) => document.getElementById(id),
   app = $('app');
 const names = ['Validation', 'Observations', 'Resistivity', 'Ambiguity', 'Flow'];
@@ -81,15 +89,40 @@ function run(task, args) {
     if (task === 'invert') {
       fit = result;
       s.fit = 'on';
-    } else flow = result;
+    } else if (task === 'survey') surveys.set(s.scenario, result);
+    else flow = result;
     render();
   };
   w.postMessage({ task, args });
 }
 // Keep both open and closed overrides through partial worker renders.
 const guides = new Map();
+function solveFlow() {
+  run('flow', [
+    data.flow.map((t) => (s.grid === 'uniform' ? 10 : t.T_m2_day)),
+    s.left,
+    s.right,
+    s.well === 'on' ? { x: s.wx, y: s.wy, rate: s.rate } : null,
+  ]);
+}
 function render(live) {
   if (!data) return;
+  let current = data;
+  if (boreholeView()) {
+    const active = surveys.get(s.scenario);
+    if (!active) {
+      app.innerHTML = '<p id="solver" role="status">Computing site predictions…</p>';
+      run('survey', [s.scenario]);
+      return;
+    }
+    current = { ...active, hasLocal: surveys.has('local') };
+    if (!current.splits[s.scheme]) s.scheme = 'random';
+    if (current.label && !['idw', 'mean'].includes(s.model)) s.model = 'idw';
+    s.fold = Math.min(s.fold, current.splits[s.scheme]?.folds.length ?? 1);
+    if (!current.sites.some((t) => t.site_id === 'S' + s.site))
+      s.site = Number(current.sites[0].site_id.slice(1));
+  }
+  if (s.tab === 'resistivity') current = { sounding: soundRows() };
   const focused = document.activeElement;
   const { key, set, compare, reset } = focused.dataset;
   const selector = key
@@ -107,7 +140,7 @@ function render(live) {
   app.dataset.tab = s.tab;
   charts.length = 0;
   const views = { validation, observations, resistivity, ambiguity, flow: hydraulic };
-  const html = views[s.tab](s, data, s.tab === 'flow' ? flow : fit);
+  const html = views[s.tab](s, current, s.tab === 'flow' ? flow : fit);
   if (live) {
     // Keep the focused input and its caret while updating dependent figures.
     const next = document.createElement('div');
@@ -117,24 +150,52 @@ function render(live) {
       .querySelectorAll('.formula,.card:has(.plot),#solver')
       .forEach((node, i) => node.replaceWith(nodes[i]));
     if ($('invert'))
-      $('invert').disabled = !!$('invert').closest('.controls').querySelector(':invalid');
-  } else app.innerHTML = html;
+      $('invert').disabled =
+        !!worker || !!$('invert').closest('.controls').querySelector(':invalid');
+    const presets = next.querySelector('[data-set=preset]')?.parentElement;
+    if (presets) app.querySelector('[data-set=preset]').parentElement.replaceWith(presets);
+  } else if (
+    s.tab === 'flow' &&
+    flow &&
+    app.querySelector('.flow-controls') &&
+    app.dataset.updating
+  ) {
+    // Keep the original slider node under the pointer during a drag.
+    const next = document.createElement('div');
+    next.innerHTML = html;
+    $('solver').replaceWith(next.querySelector('#solver'));
+    while (app.children.length > 2) app.lastElementChild.remove();
+    app.append(...Array.from(next.children).slice(2));
+    delete app.dataset.updating;
+  } else {
+    delete app.dataset.updating;
+    app.innerHTML = html;
+  }
   app.querySelectorAll('details').forEach((guide, index) => {
     guide.open = guides.get(s.tab + index) ?? s.guides === 'show';
   });
   if (selector && !live) app.querySelector(selector)?.focus({ preventScroll: true });
   sync();
-  if (s.tab === 'flow' && !flow)
-    run('flow', [data.flow.map((t) => (s.grid === 'uniform' ? 10 : t.T_m2_day)), s.left, s.right]);
+  if (s.tab === 'flow' && !flow) solveFlow();
 }
 function change(k, v, live = false) {
-  stop();
-  s[k] = typeof s[k] === 'number' ? Number(v) : v;
-  if (['r1', 'r2', 'h', 'noise'].includes(k)) {
+  if (!['a', 'r'].includes(k)) stop();
+  if (k !== 'preset') s[k] = typeof s[k] === 'number' ? Number(v) : v;
+  if (k === 'scenario') {
+    s.fold = 3;
+    s.scheme = 'random';
+    s.model = 'idw';
+    s.site = v === 'ondo' ? 4 : 1;
+    s.mode = 'raw';
+  }
+  if (k === 'preset') [s.r1, s.r2, s.r3] = presets[v];
+  if (
+    ['r1', 'r2', 'r3', 'h', 'h2', 'noise', 'ratio', 'array', 'earth', 'sound', 'preset'].includes(k)
+  ) {
     fit = null;
     s.fit = 'off';
   }
-  if (['left', 'right', 'grid'].includes(k)) flow = null;
+  if (['left', 'right', 'grid', 'wx', 'wy', 'well', 'rate'].includes(k)) flow = null;
   render(live);
 }
 $('theme').onclick = () => {
@@ -154,16 +215,36 @@ $('copy').onclick = async () => {
     app.querySelector('input:invalid').reportValidity();
     return;
   }
+  if (
+    (boreholeView() && s.scenario === 'local') ||
+    (s.tab === 'resistivity' && s.sound === 'local')
+  )
+    return notice('Local measurements stay in this tab. Export a chart or CSV instead.');
+  const copy = { ...s };
+  if (copy.scenario === 'local')
+    Object.assign(copy, { scenario: 'ondo', site: 4, scheme: 'random', fold: 3 });
+  if (copy.sound === 'local') Object.assign(copy, { sound: 'reference', fit: 'off' });
+  const url = share(location.href, copy);
   try {
-    await navigator.clipboard.writeText(location.href);
+    await navigator.clipboard.writeText(url);
     notice('Link copied');
   } catch {
-    prompt('Copy shareable link', location.href);
+    prompt('Copy shareable link', url);
   }
 };
 function navigate() {
   stop();
+  document.querySelector('dialog[open]')?.close();
   s = restore(location.href);
+  if (s.scenario === 'local' && !surveys.has('local')) {
+    Object.assign(s, { scenario: 'ondo', site: 4, scheme: 'random', fold: 3 });
+    notice('Local data cleared. Showing Ondo.');
+  }
+  if (s.sound === 'local' && !localSound) {
+    s.sound = 'reference';
+    s.fit = 'off';
+    notice('Local sounding cleared. Showing synthetic data.');
+  }
   fit = null;
   flow = null;
   mast();
@@ -176,6 +257,16 @@ app.oninput = ({ target: t }) => {
   if (t.type === 'range')
     t.parentNode.firstChild.textContent =
       t.parentNode.firstChild.textContent.split(' · ')[0] + ' · ' + t.value;
+  if (t.type === 'range' && s.tab === 'flow') {
+    stop();
+    s[t.dataset.key] = Number(t.value);
+    flow = null;
+    app.dataset.updating = '1';
+    $('solver').textContent = 'Updating…';
+    app.querySelectorAll('[data-save]').forEach((button) => (button.disabled = true));
+    sync();
+    timer = setTimeout(solveFlow, 45);
+  }
   if (t.type === 'number') {
     t.setAttribute('aria-invalid', String(!t.validity.valid));
     if (t.validity.valid) change(t.dataset.key, t.value, true);
@@ -186,12 +277,33 @@ app.oninput = ({ target: t }) => {
   }
 };
 app.onchange = ({ target: t }) => {
+  if (t.type === 'range' && s.tab === 'flow') return;
   if (t.type !== 'number' && t.reportValidity()) change(t.dataset.key, t.value);
 };
 app.onclick = async (e) => {
   const t = e.target.closest('button,[data-site]');
   if (t) {
-    const { save, set, site, reset } = t.dataset;
+    const { save, set, site, reset, upload, clear } = t.dataset;
+    if (upload)
+      return importData(upload, s, (result) => {
+        if (upload === 'sounding') {
+          localSound = result;
+          s.earth = 'two';
+          change('sound', 'local');
+        } else {
+          surveys.set('local', result);
+          change('scenario', 'local');
+        }
+        app.querySelector('.source')?.scrollIntoView({ block: 'nearest' });
+      });
+    if (clear === 'sounding') {
+      localSound = null;
+      return change('sound', 'reference');
+    }
+    if (clear === 'boreholes') {
+      surveys.delete('local');
+      return change('scenario', 'ondo');
+    }
     if (save !== undefined) {
       try {
         await download(charts[save], t.value);
@@ -220,14 +332,23 @@ app.onclick = async (e) => {
       t.disabled = true;
       $('solver').textContent = 'Fitting in log space…';
       run('invert', [
-        data.sounding.map((x) => x.spacing_m),
-        data.sounding.map((x) => (s.noise === 'clean' ? x.true_ohmm : x.observed_ohmm)),
+        soundRows().map((x) => x.spacing_m),
+        soundingSamples(s, soundRows()),
         [s.r1, s.r2, s.h],
+        s.array,
+        s.ratio,
       ]);
     }
     return;
   }
   const svg = e.target.closest('.plot');
+  if (svg && svg.dataset.chart === '0' && s.tab === 'flow' && s.well === 'on') {
+    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    if (pt.x >= 56 && pt.x < 536 && pt.y >= 12 && pt.y < 252) {
+      s.wx = Math.round(2.5 * (Math.floor((pt.x - 56) / 6) + 0.5));
+      change('wy', Math.round(2.5 * (Math.floor((252 - pt.y) / 6) + 0.5)));
+    }
+  }
   if (svg && s.tab === 'ambiguity') {
     const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
     if (pt.x >= 56 && pt.x < 336 && pt.y >= 12 && pt.y < 292) {
@@ -239,6 +360,7 @@ app.onclick = async (e) => {
 mast();
 try {
   data = await load();
+  surveys.set('ondo', data);
   navigate();
 } catch (e) {
   app.textContent = e.message;

@@ -2,13 +2,47 @@
 
 [GitHub Pages workbench](https://theabz.github.io/hydromap-ai/) · [Methods](METHODS.md) · [Source register](DATA_SOURCES.md) · [Original results](VERIFIED_RESULTS.md)
 
-How well does a borehole discharge model transfer beyond nearby observations? In this sample, inverse-distance weighting reaches pooled R² = 0.668 on random folds and −0.422 on 15 km blocks with a 2 km exclusion buffer. Every model has negative pooled R² on every tested spatial design.
+Bring a borehole survey or an electrical sounding to the browser, or start with the published Ondo State example. In the Ondo sample, inverse-distance weighting reaches pooled R² = 0.668 on random folds and −0.422 on 15 km blocks with a 2 km exclusion buffer. Every model has negative pooled R² on every spatial design tested on those sites.
 
 ## Workbench
 
 Open **Spatial validation** and select either IDW score to change the split. The map highlights one fold. Scores use all held-out sites. **Observations** traces 37 pumping tests to 36 sites and flags suspect source measurements.
 
-Three independent synthetic laboratories explore two-layer Wenner sounding and inversion, electrical ambiguity in clay and fractured rock, and confined flow through a uniform or heterogeneous aquifer. Each chart supports SVG, PNG and CSV export. Links preserve the scenario and theme.
+Switch between **Ondo State**, **Alluvial Basin [Synthetic]** and **Fractured Ridge [Synthetic]** to compare leakage. The synthetic surveys share 60 locations. The **Ambiguity** lab independently explores how clay and saturation can produce similar electrical responses.
+
+In **Flow**, turn on Darcy arrows and a pumping well. Drag the position sliders or select a cell on the head map. Positive Q extracts water and negative Q injects it. The drawdown map compares the solution to the same domain without a well. This experiment assumes confined steady flow.
+
+Charts support SVG, PNG and CSV export. Share links preserve built-in scenarios, model parameters and theme. Imported readings stay in browser memory for this tab and are cleared on reload. Export results before leaving. A link cannot reproduce a private survey.
+
+### Import a survey
+
+Choose **Import boreholes** in Validation or Observations. Select a UTF-8 CSV or paste rows. Use projected metres for x and y in one coordinate system and L/s for discharge. The workbench does no coordinate conversion. All fields after discharge are optional. Use metres for lengths and leave missing optional values blank.
+
+```csv
+x,y,discharge,drawdown,elevation,geology,total_depth,screen_length
+0,0,2.4,6,82,Sand,55,15
+125,50,1.8,5,79,Clay,40,10
+250,300,3.1,8,93,"Sand, coarse",60,18
+450,210,0.9,,80,Rock,50,12
+```
+
+Duplicate locations are averaged for validation. The original rows retain calculated specific capacity and screen-length flags. In a worker, the browser computes random, spatial block and buffered spatial predictions using the training mean and IDW. Two distinct sites are the minimum. Small surveys are useful for checking inputs, with limited evidence for spatial generalization. The published ridge, forest and bootstrap results belong only to Ondo.
+
+In **Resistivity**, choose Wenner or Schlumberger before **Import sounding**. Enter spacing in metres (Wenner a or Schlumberger AB/2) and apparent resistivity in Ω·m. Schlumberger assumes a constant MN/AB throughout a sounding, adjustable from 0.001 to 0.2. Use the actual ratio for your survey. Data with changing ratios require a different geometry model.
+
+```csv
+spacing,rho_a
+1,90
+5,94
+10,111
+20,181
+50,310
+120,490
+```
+
+**Run inversion** fits two layers in log space. **3 layers** is a forward explorer with H, K, A and Q presets. Changing array type reinterprets local spacings and recalculates the synthetic reference.
+
+Both importers accept one record per line, up to 512 KiB per file, with at most 1,000 borehole records or 100 sounding readings. Supply at least four distinct positive spacings. Use named headers to reorder columns or omit headers to follow the displayed order. Decimal numbers use a period. Quote text containing commas.
 
 The static site uses native ES modules, SVG, Canvas and browser workers. It loads local fixtures from `docs/data/`. No backend, external mapping service or npm build is required. For local development run `python -m http.server 4173 --directory docs` and open port 4173 in a browser. GitHub Pages should serve `main` from `/docs`.
 
