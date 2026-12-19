@@ -2,7 +2,7 @@
 import { distance, idw, mean, score } from '../science.mjs';
 import { parseBoreholes, benchmark, scenarios } from '../observations/boreholes.mjs';
 
-function partition(groups, k) {
+export function partition(groups, k) {
   let seed = 42;
   for (let i = groups.length - 1; i > 0; i--) {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
@@ -16,6 +16,49 @@ function partition(groups, k) {
   return folds;
 }
 const ids = (sites) => sites.map((t) => t.site_id);
+export function evaluateFolds(sites, tests, radius) {
+  const predictions = { mean: [], idw: [] };
+  const folds = tests.map((test, index) => {
+    const held = new Set(test);
+    const train = [],
+      excluded = [];
+    for (const t of sites) {
+      if (held.has(t)) continue;
+      if (radius > 0 && test.some((v) => distance(t, v) < radius)) excluded.push(t);
+      else train.push(t);
+    }
+    if (!train.length) throw new RangeError('Buffer leaves an empty training fold.');
+    const avg = mean(train.map((t) => t.yield_ls));
+    let nearest = Infinity;
+    for (const v of test) {
+      const near = Math.min(...train.map((t) => distance(t, v)));
+      nearest = Math.min(nearest, near);
+      for (const model of ['mean', 'idw'])
+        predictions[model].push({
+          site_id: v.site_id,
+          fold: index + 1,
+          near,
+          observed_ls: v.yield_ls,
+          predicted_ls: model === 'idw' ? idw(train, v) : avg,
+        });
+    }
+    return {
+      fold: index + 1,
+      train: ids(train),
+      excluded: ids(excluded),
+      test: ids(test),
+      nearest_train_km: nearest / 1000,
+    };
+  });
+  const metrics = {};
+  for (const [m, rows] of Object.entries(predictions))
+    metrics[m] = score(
+      rows.map((t) => t.observed_ls),
+      rows.map((t) => t.predicted_ls),
+    );
+  return { folds, metrics, predictions };
+}
+
 export function crossValidate(sites) {
   if (sites.length < 2) return { splits: {} };
   const xs = sites.map((t) => t.easting_m),
@@ -54,50 +97,8 @@ export function crossValidate(sites) {
   }
   const splits = {};
   for (const [name, tests] of Object.entries({ random, block: spatial, buffered: spatial })) {
-    const predictions = { mean: [], idw: [] };
-    const folds = tests.map((test, index) => {
-      const held = new Set(test);
-      const train = [],
-        excluded = [];
-      for (const t of sites) {
-        if (held.has(t)) continue;
-        if (name === 'buffered' && test.some((v) => distance(t, v) < buffer)) excluded.push(t);
-        else train.push(t);
-      }
-      if (!train.length)
-        throw Error('Buffer leaves no training sites. Use a wider spread of coordinates.');
-      const avg = mean(train.map((t) => t.yield_ls));
-      let nearest = Infinity;
-      for (const v of test) {
-        const near = Math.min(...train.map((t) => distance(t, v)));
-        nearest = Math.min(nearest, near);
-        for (const model of ['mean', 'idw'])
-          predictions[model].push({
-            site_id: v.site_id,
-            fold: index + 1,
-            near,
-            observed_ls: v.yield_ls,
-            predicted_ls: model === 'idw' ? idw(train, v) : avg,
-          });
-      }
-      return {
-        fold: index + 1,
-        train: ids(train),
-        excluded: ids(excluded),
-        test: ids(test),
-        nearest_train_km: nearest / 1000,
-      };
-    });
-    const metrics = {};
-    for (const [m, rows] of Object.entries(predictions))
-      metrics[m] = score(
-        rows.map((t) => t.observed_ls),
-        rows.map((t) => t.predicted_ls),
-      );
     splits[name] = {
-      folds,
-      metrics,
-      predictions,
+      ...evaluateFolds(sites, tests, name === 'buffered' ? buffer : 0),
       width_km: name === 'random' ? 0 : width / 1000,
       buffer_km: name === 'buffered' ? buffer / 1000 : 0,
     };

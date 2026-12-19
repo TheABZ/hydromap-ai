@@ -141,6 +141,10 @@ def check_upgrades(page, mobile, press, capture):
     page.reload()
     expect(page.locator(".well-summary")).to_contain_text("-65")
     press('a[href="#validation"]')
+    press("#jump-grid")
+    press("#grid-form button")
+    expect(page.locator("#grid-results .finding")).to_contain_text("2 of 4")
+    themes("grid-ondo")
     for scenario in ("alluvial", "ridge"):
         page.select_option("[data-key=scenario]", scenario)
         expect(page.locator(".source")).to_contain_text("60 sites")
@@ -172,6 +176,13 @@ def check_upgrades(page, mobile, press, capture):
     assert "Sand" not in page.url
     themes("local-validation")
     verify_csv("Borehole sites", "Custom boreholes", "Training mean", "nearest_train_m")
+    press("#jump-grid")
+    press("#grid-form button")
+    expect(page.locator("#grid-results .finding")).to_be_visible()
+    themes("grid-check")
+    verify_csv("Error by grid position", "offset_x_blocks", "training_n", "idw_rmse_ls")
+    page.fill("#grid-form [name=buffer]", "25")
+    expect(page.locator("#grid-results .finding")).to_have_count(0)
     press('a[href="#observations"]')
     expect(page.locator("tbody tr")).to_have_count(8)
     expect(page.locator("tbody tr").first).to_contain_text("43.20")
@@ -209,6 +220,29 @@ def check_upgrades(page, mobile, press, capture):
     page.reload()
     expect(page.locator(".kicker")).to_contain_text("Synthetic")
     expect(page.locator("#solver")).to_contain_text("H curve")
+    press("[data-upload=sounding]")
+    with page.expect_download() as event:
+        press("dialog a[download]")
+    example = event.value
+    csv = example.path().read_text()
+    assert csv == Path("docs/examples/schlumberger-synthetic.csv").read_text()
+    example.delete()
+    press("dialog [value=cancel]")
+    upload("sounding", csv)
+    expect(page.locator("#app")).to_contain_text("MN/2 from each row")
+    for key, value in [("r1", "150"), ("r2", "500"), ("h", "10")]:
+        page.fill(f"[data-key={key}]", value)
+    press("#invert")
+    expect(page.locator("#solver")).to_contain_text("12.031")
+    expect(page.locator("#solver")).to_contain_text("0.777")
+    themes("weighted")
+    verify_csv(
+        "Schlumberger response",
+        "sigma_log",
+        "geometric_factor_m",
+        "standardized_error",
+        "MN/2 per reading",
+    )
 
 
 def check(browser, base, device, width, height):
@@ -322,7 +356,7 @@ def check(browser, base, device, width, height):
         check_upgrades(page, mobile, press, capture)
         assert not errors, errors
         report(
-            f"{device}: both import routes, synthetic surveys, both arrays, three layers, pumping, injection and 5 additional CSV exports passed"
+            f"{device}: both import routes, synthetic surveys, both arrays, three layers, pumping, injection, grid sensitivity, weighted sounding, 7 extra CSV exports and 1 example download passed"
         )
         count = 0
         # Reopen shared scenarios in fresh browser contexts. Keep each download

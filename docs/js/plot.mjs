@@ -31,21 +31,23 @@ export function axes(
     xt = ticks(...xd),
     yt = ticks(...yd),
     log = false,
+    logX = log,
     margin = yt.some((t) => String(t).length > 4) ? 93 : 65,
     right = xt.some((t) => String(t).length > 4) ? 40 : 22,
   } = {},
 ) {
-  const f = (v) => (log ? Math.log(v) : v);
-  const scale =
-    ([lo, hi], a, b) =>
-    (v) =>
-      a + ((f(v) - f(lo)) / (f(hi) - f(lo))) * (b - a);
+  const scale = ([lo, hi], a, b, useLog) => {
+    const f = useLog ? Math.log : (v) => v;
+    const start = f(lo),
+      span = f(hi) - start;
+    return (v) => a + ((f(v) - start) / span) * (b - a);
+  };
   const tickText = (v) =>
     v !== 0 && (Math.abs(v) < 0.01 || Math.abs(v) >= 1e5)
       ? v.toExponential(1).replace('e+', 'e')
       : v;
-  const x = scale(xd, margin, w - right),
-    y = scale(yd, h - 54, 17);
+  const x = scale(xd, margin, w - right, logX),
+    y = scale(yd, h - 54, 17, log);
   let body =
     xt.map((v) => line(x(v), 17, x(v), h - 54) + text(x(v), h - 33, tickText(v))).join('') +
     yt

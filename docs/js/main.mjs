@@ -9,6 +9,7 @@ import { resistivity, ambiguity, hydraulic } from './labs.mjs';
 
 import { importData } from './observations/import.mjs';
 import { soundingSamples } from './resistivity/forward.mjs';
+import { geometry } from './resistivity/arrays.mjs';
 import { presets } from './resistivity/view.mjs';
 
 const surveys = new Map();
@@ -77,6 +78,11 @@ function run(task, args) {
   function fail(msg) {
     if (worker !== w) return;
     stop();
+    if (task === 'sensitivity') {
+      $('grid-status').textContent = msg;
+      $('grid-form').querySelector('button').disabled = false;
+      return;
+    }
     $('solver').textContent = msg;
     if ($('invert')) $('invert').disabled = false;
   }
@@ -86,6 +92,14 @@ function run(task, args) {
     if (w !== worker) return;
     if (error) return fail(error);
     stop();
+    if (task === 'sensitivity') {
+      surveys.get(s.scenario).gridCheck = result;
+      render();
+      $('grid-status').textContent = 'Grid check complete. Results are shown below.';
+      $('grid-form').querySelector('button').focus({ preventScroll: true });
+      $('grid-check').scrollIntoView({ block: 'start' });
+      return;
+    }
     if (task === 'invert') {
       fit = result;
       s.fit = 'on';
@@ -122,7 +136,10 @@ function render(live) {
     if (!current.sites.some((t) => t.site_id === 'S' + s.site))
       s.site = Number(current.sites[0].site_id.slice(1));
   }
-  if (s.tab === 'resistivity') current = { sounding: soundRows() };
+  if (s.tab === 'resistivity') {
+    current = { sounding: soundRows() };
+    if (current.sounding[0].mn2_m !== undefined) s.array = 'schlumberger';
+  }
   const focused = document.activeElement;
   const { key, set, compare, reset } = focused.dataset;
   const selector = key
@@ -211,8 +228,8 @@ $('guide').onclick = () => {
   sync();
 };
 $('copy').onclick = async () => {
-  if (app.querySelector('input:invalid')) {
-    app.querySelector('input:invalid').reportValidity();
+  if (app.querySelector('input[data-key]:invalid')) {
+    app.querySelector('input[data-key]:invalid').reportValidity();
     return;
   }
   if (
@@ -253,7 +270,27 @@ function navigate() {
   window.scrollTo(0, 0);
 }
 window.onhashchange = navigate;
+app.onsubmit = (e) => {
+  if (e.target.id !== 'grid-form') return;
+  e.preventDefault();
+  const form = e.target,
+    active = surveys.get(s.scenario);
+  const values = new FormData(form);
+  form.querySelector('button').disabled = true;
+  $('grid-status').textContent = 'Testing four grid positions…';
+  $('grid-results').replaceChildren();
+  delete active.gridCheck;
+  run('sensitivity', [active.sites, Number(values.get('width')), Number(values.get('buffer'))]);
+};
 app.oninput = ({ target: t }) => {
+  if (t.form?.id === 'grid-form') {
+    stop();
+    t.form.querySelector('button').disabled = false;
+    $('grid-status').textContent = '';
+    $('grid-results').replaceChildren();
+    delete surveys.get(s.scenario).gridCheck;
+    return;
+  }
   if (t.type === 'range')
     t.parentNode.firstChild.textContent =
       t.parentNode.firstChild.textContent.split(' · ')[0] + ' · ' + t.value;
@@ -277,6 +314,7 @@ app.oninput = ({ target: t }) => {
   }
 };
 app.onchange = ({ target: t }) => {
+  if (t.form?.id === 'grid-form') return;
   if (t.type === 'range' && s.tab === 'flow') return;
   if (t.type !== 'number' && t.reportValidity()) change(t.dataset.key, t.value);
 };
@@ -284,6 +322,11 @@ app.onclick = async (e) => {
   const t = e.target.closest('button,[data-site]');
   if (t) {
     const { save, set, site, reset, upload, clear } = t.dataset;
+    if (t.id === 'jump-grid') {
+      $('grid-check').scrollIntoView({ block: 'start' });
+      $('grid-form').querySelector('button').focus({ preventScroll: true });
+      return;
+    }
     if (upload)
       return importData(upload, s, (result) => {
         if (upload === 'sounding') {
@@ -331,12 +374,14 @@ app.onclick = async (e) => {
         return;
       t.disabled = true;
       $('solver').textContent = 'Fitting in log space…';
+      const { ratios, sigma } = geometry(soundRows(), s);
       run('invert', [
         soundRows().map((x) => x.spacing_m),
         soundingSamples(s, soundRows()),
         [s.r1, s.r2, s.h],
         s.array,
-        s.ratio,
+        ratios,
+        sigma,
       ]);
     }
     return;

@@ -8,6 +8,8 @@ Bring a borehole survey or an electrical sounding to the browser, or start with 
 
 Open **Spatial validation** and select either IDW score to change the split. The map highlights one fold. Scores use all held-out sites. **Observations** traces 37 pumping tests to 36 sites and flags suspect source measurements.
 
+Choose **Check grid sensitivity** to see whether moving the boundaries changes the comparison. Set a block width and exclusion buffer in metres, then run the check. Each of four placements uses the same sites, fold count and requested buffer. Inspect the training support and download the CSV to keep the per-site predictions. This optional experiment stays in the tab and is omitted from shared links. The published scores above use the original partitions.
+
 Switch between **Ondo State**, **Alluvial Basin [Synthetic]** and **Fractured Ridge [Synthetic]** to compare leakage. The synthetic surveys share 60 locations. The **Ambiguity** lab independently explores how clay and saturation can produce similar electrical responses.
 
 In **Flow**, turn on Darcy arrows and a pumping well. Drag the position sliders or select a cell on the head map. Positive Q extracts water and negative Q injects it. The drawdown map compares the solution to the same domain without a well. This experiment assumes confined steady flow.
@@ -15,6 +17,8 @@ In **Flow**, turn on Darcy arrows and a pumping well. Drag the position sliders 
 Charts support SVG, PNG and CSV export. Share links preserve built-in scenarios, model parameters and theme. Imported readings stay in browser memory for this tab and are cleared on reload. Export results before leaving. A link cannot reproduce a private survey.
 
 ### Import a survey
+
+Each import dialog offers a synthetic CSV. Try the [boreholes](docs/examples/boreholes-synthetic.csv), [Wenner](docs/examples/wenner-synthetic.csv) or [Schlumberger](docs/examples/schlumberger-synthetic.csv) example before loading field data.
 
 Choose **Import boreholes** in Validation or Observations. Select a UTF-8 CSV or paste rows. Use projected metres for x and y in one coordinate system and L/s for discharge. The workbench does no coordinate conversion. All fields after discharge are optional. Use metres for lengths and leave missing optional values blank.
 
@@ -28,7 +32,7 @@ x,y,discharge,drawdown,elevation,geology,total_depth,screen_length
 
 Duplicate locations are averaged for validation. The original rows retain calculated specific capacity and screen-length flags. In a worker, the browser computes random, spatial block and buffered spatial predictions using the training mean and IDW. Two distinct sites are the minimum. Small surveys are useful for checking inputs, with limited evidence for spatial generalization. The published ridge, forest and bootstrap results belong only to Ondo.
 
-In **Resistivity**, choose Wenner or Schlumberger before **Import sounding**. Enter spacing in metres (Wenner a or Schlumberger AB/2) and apparent resistivity in Ω·m. Schlumberger assumes a constant MN/AB throughout a sounding, adjustable from 0.001 to 0.2. Use the actual ratio for your survey. Data with changing ratios require a different geometry model.
+In **Resistivity**, choose Wenner or Schlumberger before **Import sounding**. Enter spacing in metres (Wenner a or Schlumberger AB/2) and apparent resistivity in Ω·m. With two columns, Schlumberger uses a single MN/AB ratio from 0.001 to 0.2. Set it to the value used in your survey.
 
 ```csv
 spacing,rho_a
@@ -40,9 +44,21 @@ spacing,rho_a
 120,490
 ```
 
-**Run inversion** fits two layers in log space. **3 layers** is a forward explorer with H, K, A and Q presets. Changing array type reinterprets local spacings and recalculates the synthetic reference.
+If potential electrodes moved during the Schlumberger survey, add `mn2` for MN/2 in metres. The workbench then uses the reported geometry at each reading and locks the array type until you restore synthetic data or replace the survey. Repeated AB/2 values are allowed. Each MN/AB ratio must stay within the supported range.
 
-Both importers accept one record per line, up to 512 KiB per file, with at most 1,000 borehole records or 100 sounding readings. Supply at least four distinct positive spacings. Use named headers to reorder columns or omit headers to follow the displayed order. Decimal numbers use a period. Quote text containing commas.
+Both arrays accept `sigma_log`, the standard deviation of natural log apparent resistivity. A value of 0.025 corresponds to roughly 2.5% relative scatter for small errors. Supply uncertainties from your measurement process or omit the column for equal weighting. Use a named header and complete each supplied column throughout the sounding.
+
+```csv
+spacing,rho_a,mn2,sigma_log
+1,90.9153,0.2,0.025
+8,95.319,1,0.025
+24,179.8753,3,0.15
+64,293.7694,3,0.025
+```
+
+**Run inversion** fits two layers in log space. With uncertainty supplied, the solver gives more weight to precise readings. Use the standardized residual plot to inspect deviations beyond ±2σ. Every row remains in the fit. **3 layers** is a forward explorer with H, K, A and Q presets.
+
+Both importers accept one record per line, up to 512 KiB per file, with at most 1,000 borehole records or 100 sounding readings. Supply at least four distinct positive spacings. Headers are optional for boreholes in the displayed order and for two-column soundings. Decimal numbers use a period. Quote text containing commas.
 
 The static site uses native ES modules, SVG, Canvas and browser workers. It loads local fixtures from `docs/data/`. No backend, external mapping service or npm build is required. For local development run `python -m http.server 4173 --directory docs` and open port 4173 in a browser. GitHub Pages should serve `main` from `/docs`.
 
@@ -60,7 +76,7 @@ node --test tests/web/*.test.mjs
 
 The Python scripts write figures, predictions and diagnostics to `results/`. The Linux reference lock records the tested environment. `requirements.txt` contains supported ranges. To refresh browser data, run `python scripts/export_workbench.py` and rerun the Node tests. Review the fixture diff before committing. The browser recomputes mean and IDW predictions, scores and synthetic physics. It replays ridge, forest and bootstrap results from Python.
 
-The [live Pages check](https://github.com/TheABZ/hydromap-ai/actions/workflows/pages-smoke.yml) verifies the published files against the checkout and tests all five modules in desktop and touch Chrome. Each run includes light and dark screenshots in the **live-pages** artifact. For a local run, install Playwright 1.62.0 with Chrome or Chromium and serve the site at `http://127.0.0.1:4173/hydromap-ai/`. Run `python tests/pages_smoke.py --local`.
+The [live Pages check](https://github.com/TheABZ/hydromap-ai/actions/workflows/pages-smoke.yml) verifies the published files against the checkout and tests all five modules in desktop and touch Chrome. Each viewport checks 48 standard exports, seven additional CSV exports and one example download. Each run includes light and dark screenshots in the **live-pages** artifact. For a local run, install Playwright 1.62.0 with Chrome or Chromium and serve the site at `http://127.0.0.1:4173/hydromap-ai/`. Run `python tests/pages_smoke.py --local`.
 
 ## Evidence and limits
 

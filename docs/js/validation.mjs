@@ -4,6 +4,7 @@ import { score, distance, idw, mean } from './science.mjs';
 import { axes, dot, text, line, teal, amber, blue, slate } from './plot.mjs';
 import { intro, guide, fmt, stats, chart, panel, select, options, legend } from './ui.mjs';
 
+import { gridCheck } from './validation/check-view.mjs';
 import { siteMap } from './validation/map.mjs';
 import { source } from './observations/source.mjs';
 export function validation(s, d) {
@@ -182,8 +183,9 @@ ${stats([
   ['RMSE', fmt(metrics.rmse_ls), 'L/s'],
   ['Bias', fmt(metrics.bias_ls), 'L/s'],
 ])}
+<button type="button" id="jump-grid">Check grid sensitivity ↓</button>
 ${guide(s, 'Each site contributes one prediction made while it was held out. Changing the fold changes the highlighted partition only. R² = 1 − SSE/SST uses the global observed mean. Negative scores are possible. MAE averages absolute errors, RMSE weights large errors more strongly, and positive bias means overprediction. Mean and inverse-square IDW use training sites only. Ridge and forest estimates are available only for Ondo and replay Python fits.')}</section>
 <div class="columns"><div>${chart(s, 'Borehole sites', meta, map, rows, local ? 'Axes show projected metre offsets from the minimum x and y. Shading marks test blocks. Circles show the exclusion distance. Each coordinate contributes a single mean discharge.' : 'The grid uses reported metre coordinates divided by 1,000. CRS unconfirmed. Shaded blocks contain test sites. A 2 km buffer removes nearby training sites across block edges. Overlapping markers remain individually selectable in the inspector. No interpolation surface is implied.', `<p>${width ? 'Blocks ' + (local ? fmt(width * 1000, 1) + ' m' : width + ' km') + (design.buffer_km ? ' · buffer ' + (local ? fmt(design.buffer_km * 1000, 1) + ' m' : design.buffer_km + ' km') : '') : 'Shuffled ' + design.folds.length + '-fold split'}${local ? origin : ' · CRS unconfirmed'} · Select a marker</p>`, details)}</div>
-<div class="stack">${chart(s, 'Observed vs. predicted', meta, scatter, rows, 'The dashed diagonal represents perfect predictions. Each point uses its own held-out fold. Marker colours follow the selected map fold.', legend(labels))}${chart(s, 'Residuals', meta, err, rows, 'Prediction minus observed discharge. Below zero, the model underestimates discharge. The high-yield cluster is a useful check on transfer.')}</div></div>${comparison}`
+<div class="stack">${chart(s, 'Observed vs. predicted', meta, scatter, rows, 'The dashed diagonal represents perfect predictions. Each point uses its own held-out fold. Marker colours follow the selected map fold.', legend(labels))}${chart(s, 'Residuals', meta, err, rows, 'Prediction minus observed discharge. Below zero, the model underestimates discharge. The high-yield cluster is a useful check on transfer.')}</div></div>${comparison}${gridCheck(s, d)}`
   );
 }

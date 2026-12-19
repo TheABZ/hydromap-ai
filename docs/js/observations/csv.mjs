@@ -15,7 +15,7 @@ function fields(line, row) {
 }
 const decimal = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
 
-export function readRows(text, required, optional, limit) {
+export function readRows(text, required, optional, limit, { requireOptionalHeader = false } = {}) {
   if (typeof text !== 'string' || !text.trim())
     throw Error('Choose a CSV file or paste some rows.');
   if (text.length > maxBytes || new TextEncoder().encode(text).length > maxBytes)
@@ -43,6 +43,8 @@ export function readRows(text, required, optional, limit) {
           );
         continue;
       }
+      if (requireOptionalHeader && values.length > required.length)
+        throw Error('Use a header to identify mn2 or sigma_log.');
       keys = [...required, ...optional].slice(0, Math.max(required.length, values.length));
     }
     if (rows.length >= limit) throw Error(`Use at most ${limit} measurements.`);

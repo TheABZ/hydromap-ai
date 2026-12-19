@@ -15,7 +15,8 @@ export function source(s, d) {
 }
 export function uploadDialog(kind, s) {
   const sounding = kind === 'sounding';
-  const spacing = s.array === 'wenner' ? 'Wenner a' : 'Schlumberger AB/2 with MN/AB = ' + s.ratio;
+  const spacing =
+    s.array === 'wenner' ? 'Wenner a' : 'Schlumberger AB/2, default MN/AB = ' + s.ratio;
   return `<form method="dialog" class="stack">
     <div class="heading"><h2 id="import-title">Import ${sounding ? 'sounding' : 'boreholes'}</h2><button value="cancel" aria-label="Close import">Close</button></div>
     <p>${
@@ -23,9 +24,11 @@ export function uploadDialog(kind, s) {
         ? `Use spacing in metres (${spacing}) and apparent resistivity in Ω·m. Supply 4–100 rows with at least four distinct spacings.`
         : 'Use projected x, y in metres and discharge in L/s. Convert longitude and latitude before import. Optional columns in order are drawdown, elevation, geology, total_depth and screen_length. Use metres for lengths. Up to 1,000 rows.'
     }</p>
+    ${sounding ? `<p>${s.array === 'schlumberger' ? 'Add <code>mn2</code> for MN/2 in metres per reading (MN/AB from 0.001 to 0.2). ' : ''}Optional <code>sigma_log</code> is the standard deviation of ln(ρₐ). Use a header and fill each optional column for every row.</p>` : ''}
+    <a download href="./examples/${sounding ? s.array : 'boreholes'}-synthetic.csv">Download synthetic example CSV ↓</a>
     <label>Local CSV · up to 512 KiB<input type="file" accept=".csv,text/csv" id="csv-file"></label>
     <label>Or paste comma-separated rows<textarea id="csv-text" spellcheck="false" rows="6" maxlength="524289" placeholder="${sounding ? 'spacing,rho_a\n1,90\n5,94\n10,111\n50,322' : 'x,y,discharge,drawdown\n0,0,2.4,6\n120,0,1.8,5\n0,180,3.1,8'}"></textarea></label>
-    <p>Headers are optional in the example order. Processing stays in this tab. Reloading clears imported data.</p>
+    <p>Basic rows can omit the header in the order shown. Processing stays in this tab. Reloading clears imported data.</p>
     <p id="import-status" role="alert"></p>
     <button type="button" class="primary" id="apply-csv">${sounding ? 'Load sounding' : 'Load & validate'}</button>
   </form>`;

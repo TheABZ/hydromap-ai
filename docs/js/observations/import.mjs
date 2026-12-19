@@ -53,7 +53,7 @@ export function importData(kind, s, apply) {
       };
       worker.postMessage(
         kind === 'sounding'
-          ? { task: 'parseSounding', args: [text] }
+          ? { task: 'parseSounding', args: [text, s.array] }
           : { task: 'survey', args: ['local', text] },
       );
     } catch {

@@ -37,7 +37,7 @@ export function soundingSamples(s, rows) {
     return s.noise === 'clean' ? truth : truth * (t.observed_ohmm / t.true_ohmm);
   });
 }
-export function response(a, s, parameters) {
-  if (s.earth === 'three') return threeLayer(a, s.r1, s.r2, s.r3, s.h, s.h2, s.array, s.ratio);
-  return forward(a, ...parameters, 50000, s.array, s.ratio);
+export function response(a, s, parameters, ratio = s.ratio) {
+  if (s.earth === 'three') return threeLayer(a, s.r1, s.r2, s.r3, s.h, s.h2, s.array, ratio);
+  return forward(a, ...parameters, 50000, s.array, ratio);
 }

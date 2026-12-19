@@ -59,7 +59,14 @@ export const bounds = [
   [10, 5000],
   [0.1, 200],
 ];
-export function invert(a, y, initial = [150, 500, 10], array = 'wenner', ratio = 0.1) {
+export function invert(
+  a,
+  y,
+  initial = [150, 500, 10],
+  array = 'wenner',
+  ratio = 0.1,
+  sigma = null,
+) {
   const distinct = new Set(a).size;
   if (
     a.length !== y.length ||
@@ -70,9 +77,27 @@ export function invert(a, y, initial = [150, 500, 10], array = 'wenner', ratio =
   )
     throw Error('Check initial model and distinct spacings');
   positive(...a, ...y, ...initial);
+  const ratios = Array.isArray(ratio) ? ratio : a.map(() => ratio);
+  if (ratios.length !== a.length || ratios.some((v) => !Number.isFinite(v)))
+    throw Error('Supply one array geometry per reading.');
+  if (
+    sigma !== null &&
+    (!Array.isArray(sigma) ||
+      sigma.length !== a.length ||
+      sigma.some((v) => !Number.isFinite(v) || v < 1e-6 || v > 2))
+  )
+    throw Error('Supply a positive log standard deviation for each measurement.');
+  // One common scale keeps damping independent of the units of uncertainty.
+  const precision = sigma ? sigma.map((v) => 1 / v) : a.map(() => 1);
+  const scale = Math.sqrt(dot(precision, precision) / a.length);
   const clamp = (x, i) => Math.max(Math.log(bounds[i][0]), Math.min(Math.log(bounds[i][1]), x));
-  const residual = (x) =>
-    a.map((s, i) => Math.log(forward(s, ...x.map(Math.exp), 50000, array, ratio)) - Math.log(y[i]));
+  const errors = (x) => {
+    const model = x.map(Math.exp);
+    return a.map(
+      (s, i) => Math.log(forward(s, ...model, 50000, array, ratios[i])) - Math.log(y[i]),
+    );
+  };
+  const residual = (x) => errors(x).map((v, i) => v * (precision[i] / scale));
   const jac = (x, e) =>
     x.map((_, j) =>
       residual(x.map((v, i) => v + (i === j ? 1e-5 : 0))).map((v, i) => (v - e[i]) / 1e-5),
@@ -123,9 +148,11 @@ export function invert(a, y, initial = [150, 500, 10], array = 'wenner', ratio =
   }
   if (Math.abs(x[0] - x[1]) < 0.001 || basis.length < 3)
     warnings.push('Weak sensitivity · unresolved layer parameters');
+  const raw = errors(x);
   return {
     params: x.map(Math.exp),
-    rms: Math.sqrt(mean(e.map((v) => v * v))),
+    rms: Math.sqrt(mean(raw.map((v) => v * v))),
+    normalizedRms: sigma ? Math.sqrt(mean(raw.map((v, i) => (v / sigma[i]) ** 2))) : null,
     converged,
     distinct,
     hits,
