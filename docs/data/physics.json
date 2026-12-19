@@ -1,0 +1,97 @@
+{
+  "classification": "Synthetic",
+  "truth": [
+    90.0,
+    650.0,
+    12.0
+  ],
+  "fit": [
+    90.09136040478606,
+    626.3478477223016,
+    11.752119204738376
+  ],
+  "rms": 0.021416339548042083,
+  "diagnostics": {
+    "distinct": 30,
+    "converged": true,
+    "boundary_hits": [
+      false,
+      false,
+      false
+    ],
+    "warnings": []
+  },
+  "uniform": {
+    "inflow_m3_day": 50.00000000001947,
+    "outflow_m3_day": 49.99999999998298,
+    "balance_abs_m3_day": 3.6486369481281145e-11,
+    "max_cell_residual_m3_day": 5.400124791776761e-13,
+    "max_head_error_m": 1.1652900866465643e-12,
+    "analytical_flux_m3_day": 50.0
+  },
+  "heterogeneous": {
+    "inflow_m3_day": 80.79629471045165,
+    "outflow_m3_day": 80.7962947104649,
+    "balance_abs_m3_day": 1.325872744928347e-11,
+    "max_cell_residual_m3_day": 2.3874235921539366e-12
+  },
+  "grid": [
+    80,
+    40
+  ],
+  "cell_m": 2.5,
+  "field_samples": [
+    {
+      "i": 0,
+      "j": 0,
+      "x": 0.0,
+      "y": 0.0,
+      "fracture": 0.003940955076160474,
+      "clay": 8.104634211342844e-11,
+      "thickness_m": 5.242053790522027,
+      "saturation": 0.371891658436557,
+      "resistivity_ohmm": 166.51672714094286,
+      "transmissivity_proxy": 0.22567879835302426,
+      "conductive_index": 0.3752109710814387
+    },
+    {
+      "i": 38,
+      "j": 40,
+      "x": 0.5507246376811594,
+      "y": 0.5797101449275363,
+      "fracture": 0.9988378251494604,
+      "clay": 0.004109240263658022,
+      "thickness_m": 30.343620418860898,
+      "saturation": 0.6241802437834297,
+      "resistivity_ohmm": 110.73026891736956,
+      "transmissivity_proxy": 77.28563938678349,
+      "conductive_index": 0.47454027612526545
+    },
+    {
+      "i": 50,
+      "j": 17,
+      "x": 0.7246376811594203,
+      "y": 0.2463768115942029,
+      "fracture": 2.918556126547328e-09,
+      "clay": 0.9986155360253071,
+      "thickness_m": 12.00589180215944,
+      "saturation": 0.25273158514363964,
+      "resistivity_ohmm": 40.67105194480576,
+      "transmissivity_proxy": 0.30342681020868834,
+      "conductive_index": 0.7108783123285123
+    },
+    {
+      "i": 69,
+      "j": 69,
+      "x": 1.0,
+      "y": 1.0,
+      "fracture": 0.003940955076160467,
+      "clay": 7.35235827812373e-12,
+      "thickness_m": 5.541578673666876,
+      "saturation": 0.371891658436557,
+      "resistivity_ohmm": 166.51672718181035,
+      "transmissivity_proxy": 0.23857382355068119,
+      "conductive_index": 0.3752109710239041
+    }
+  ]
+}

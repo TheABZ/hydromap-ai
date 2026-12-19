@@ -1,30 +1,36 @@
-# HydroMap AI v2 | Groundwater evidence and spatial validation
+# HydroMap AI · Scientific Modeling Workbench
 
-A computational hydrogeophysics research prototype: an observed borehole-yield regression benchmark from northern Ondo State, Nigeria, alongside a deliberately separate synthetic resistivity/groundwater physics demonstration. The purpose is to assess whether spatial validation and leakage controls change the credibility of groundwater predictive models. **Not a drilling recommendation, aquifer reserve estimate or water-safety assessment.**
+[GitHub Pages workbench](https://theabz.github.io/hydromap-ai/) · [Methods](METHODS.md) · [Source register](DATA_SOURCES.md) · [Original results](VERIFIED_RESULTS.md)
 
-## What is included
-- 37 published pumping-test records, 36 coordinate sites after exact duplicate aggregation.
-- Physically meaningful Wenner geometric factor, layered Dar Zarrouk quantities and specific capacity.
-- Mean baseline, inverse-distance weighting, ridge regression and random forest, with geology and elevation as the only regression predictors.
-- Random folds, grouped spatial folds at 10/15/20 km, and 2 km separation sensitivity. No tuning on held-out folds.
-- Bootstrap fit spread and explicitly synthetic electrical ambiguity demonstration.
-- 21 automated tests and a reproducible CI workflow. All 21 tests passed in the [verified GitHub workflow](https://github.com/TheABZ/hydromap-ai/actions/runs/48104924236).
-- [Source register and Eruwa audit](DATA_SOURCES.md), [research paper](MANUSCRIPT.md), [LinkedIn article](ARTICLE.md).
+How well does a borehole discharge model transfer beyond nearby observations? In this sample, inverse-distance weighting reaches pooled R² = 0.668 on random folds and −0.422 on 15 km blocks with a 2 km exclusion buffer. Every model has negative pooled R² on every tested spatial design.
 
-## Reproduce
+## Workbench
+
+Open **Spatial validation** and select either IDW score to change the split. The map highlights one fold. Scores use all held-out sites. **Observations** traces 37 pumping tests to 36 sites and flags suspect source measurements.
+
+Three independent synthetic laboratories explore two-layer Wenner sounding and inversion, electrical ambiguity in clay and fractured rock, and confined flow through a uniform or heterogeneous aquifer. Each chart supports SVG, PNG and CSV export. Links preserve the scenario and theme.
+
+The static site uses native ES modules, SVG, Canvas and browser workers. It loads local fixtures from `docs/data/`. No backend, external mapping service or npm build is required. For local development run `python -m http.server 4173 --directory docs` and open port 4173 in a browser. GitHub Pages should serve `main` from `/docs`.
+
+## Reproduce the research
+
+Use Python 3.12 in a virtual environment and Node 24. Run from the repository root.
+
 ```sh
-python -m pip install -r requirements.txt
+python -m pip install --require-hashes -r requirements.lock
 python -m pytest -q
 python benchmark.py
 python physics_benchmark.py
+node --test tests/web/*.test.mjs
 ```
-Outputs are generated in results/ and downloadable from [GitHub Actions](https://github.com/TheABZ/hydromap-ai/actions). The observed figure displays only sampled locations, not a prospectivity surface. No regional predictor grids were acquired. The synthetic figure is not an Eruwa or Ondo map.
 
-## Data and ethics
-Data from Elemile et al. (2020), Table 1, attributed to Water Corporation of Ondo State, CC BY 3.0. https://doi.org/10.1088/1755-1315/445/1/012022. See DATA_SOURCES.md for details and official agency sources. The study cannot infer failed-well probability, safe water or sustainable abstraction from positive reported discharges. No software licence selected yet.
+The Python scripts write figures, predictions and diagnostics to `results/`. The Linux reference lock records the tested environment. `requirements.txt` contains supported ranges. To refresh browser data, run `python scripts/export_workbench.py` and rerun the Node tests. Review the fixture diff before committing. The browser recomputes mean and IDW predictions, scores and synthetic physics. It replays ridge, forest and bootstrap results from Python.
 
-## Independent physics verification
-`physics.py` implements a two-layer Wenner image-series response, log-space parameter inversion, and a mass-conserving finite-volume steady confined flow model. The experiments are synthetic, not interpretations of the published boreholes. The flow solver is educational and does not replace MODFLOW or site calibration.
+## Evidence and limits
 
-## Verified results
-Random-split IDW R² = 0.668; all models had negative pooled R² under every tested spatial block design. This is a negative spatial-transfer result, not a drilling suitability map. [Full quantitative results](VERIFIED_RESULTS.md) and committed [observational metrics](examples/observed_metrics.json), [physics metrics](examples/physics_metrics.json) and [validation summary CSV](examples/validation_summary.csv).
+The observed table adapts [Elemile et al. (2020), Table 1](https://doi.org/10.1088/1755-1315/445/1/012022), credited to the Water Corporation of Ondo State, Nigeria, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). We transcribed and flagged records, then averaged coincident coordinates for evaluation. The original metre grid has an unconfirmed zone and datum. No failed wells, field resistivity or water chemistry are available. These examples cannot establish drilling success, safe water or sustainable abstraction. The data attribution applies to the source table. No software licence has been selected.
+
+## Author
+
+Built by **Gabriel Chiazor Unomah · THEABZBRAND**
+[GitHub](https://github.com/TheABZ) · [Substack](https://substack.com/@gabrielunomah)

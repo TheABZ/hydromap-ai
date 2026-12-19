@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'"
+    />
+    <meta name="author" content="Gabriel Chiazor Unomah (THEABZBRAND)" />
+    <meta
+      name="description"
+      content="Explore spatial validation of published Ondo borehole records and synthetic electrical and groundwater models."
+    />
+    <title>HydroMap AI · Scientific Modeling Workbench</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="icon" href="./mark.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap mast">
+        <img width="44" height="44" alt="" src="./mark.svg" />
+        <div class="brand">
+          <strong>HydroMap AI</strong> <span>Scientific Modeling Workbench</span
+          ><small>Built by Gabriel Chiazor Unomah · THEABZBRAND</small>
+        </div>
+        <div class="tools">
+          <button id="guide"></button><button id="theme"></button
+          ><button id="copy" aria-label="Copy Shareable Link" title="Copy Shareable Link"></button>
+        </div>
+      </div>
+      <nav aria-label="Workbench modules"><div class="wrap" id="tabs"></div></nav>
+    </header>
+    <main class="wrap" id="app" aria-live="off">Loading reference data…</main>
+    <footer class="wrap">
+      <div>
+        <b>HydroMap AI</b> · Gabriel Chiazor Unomah · THEABZBRAND
+        <p>
+          Research and teaching only. No drilling, water safety or sustainable yield assessment.
+        </p>
+        <p>
+          Ondo records adapted from
+          <a href="https://doi.org/10.1088/1755-1315/445/1/012022"
+            >Elemile et al. (2020), Table 1</a
+          >
+          · Water Corporation of Ondo State ·
+          <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · Transcribed,
+          flagged and aggregated.
+        </p>
+      </div>
+      <div class="links">
+        <a href="https://github.com/TheABZ/hydromap-ai">Repository</a
+        ><a href="https://github.com/TheABZ">GitHub</a
+        ><a href="https://substack.com/@gabrielunomah">Substack</a>
+      </div>
+    </footer>
+    <output id="toast" role="status"></output>
+    <script type="module" src="./js/main.mjs"></script>
+  </body>
+</html>

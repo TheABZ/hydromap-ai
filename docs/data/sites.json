@@ -1,0 +1,471 @@
+[
+  {
+    "easting_m": 784540,
+    "northing_m": 796711,
+    "elevation_m": 320.0,
+    "yield_ls": 1.23,
+    "geology": "SC",
+    "n_records": 1,
+    "site_id": "S34",
+    "records": [
+      34
+    ],
+    "bootstrap_sd_ls": 0.05151801313788921
+  },
+  {
+    "easting_m": 785926,
+    "northing_m": 795919,
+    "elevation_m": 326.0,
+    "yield_ls": 1.1,
+    "geology": "QS",
+    "n_records": 1,
+    "site_id": "S35",
+    "records": [
+      35
+    ],
+    "bootstrap_sd_ls": 0.12667931130922003
+  },
+  {
+    "easting_m": 787531,
+    "northing_m": 793171,
+    "elevation_m": 346.0,
+    "yield_ls": 0.76,
+    "geology": "QS",
+    "n_records": 1,
+    "site_id": "S37",
+    "records": [
+      37
+    ],
+    "bootstrap_sd_ls": 0.12875340978343314
+  },
+  {
+    "easting_m": 792031,
+    "northing_m": 796754,
+    "elevation_m": 334.0,
+    "yield_ls": 0.6,
+    "geology": "QS",
+    "n_records": 1,
+    "site_id": "S36",
+    "records": [
+      36
+    ],
+    "bootstrap_sd_ls": 0.12687438125348086
+  },
+  {
+    "easting_m": 794973,
+    "northing_m": 838452,
+    "elevation_m": 530.0,
+    "yield_ls": 1.15,
+    "geology": "MG",
+    "n_records": 1,
+    "site_id": "S17",
+    "records": [
+      17
+    ],
+    "bootstrap_sd_ls": 0.2689519607313199
+  },
+  {
+    "easting_m": 795071,
+    "northing_m": 839781,
+    "elevation_m": 344.0,
+    "yield_ls": 0.8,
+    "geology": "MG",
+    "n_records": 1,
+    "site_id": "S10",
+    "records": [
+      10
+    ],
+    "bootstrap_sd_ls": 0.11882692406820802
+  },
+  {
+    "easting_m": 800719,
+    "northing_m": 812051,
+    "elevation_m": 334.0,
+    "yield_ls": 1.23,
+    "geology": "MG",
+    "n_records": 1,
+    "site_id": "S25",
+    "records": [
+      25
+    ],
+    "bootstrap_sd_ls": 0.11961103207066011
+  },
+  {
+    "easting_m": 800782,
+    "northing_m": 821950,
+    "elevation_m": 306.0,
+    "yield_ls": 1.2,
+    "geology": "GE",
+    "n_records": 1,
+    "site_id": "S22",
+    "records": [
+      22
+    ],
+    "bootstrap_sd_ls": 0.1338923148732004
+  },
+  {
+    "easting_m": 800852,
+    "northing_m": 815403,
+    "elevation_m": 299.0,
+    "yield_ls": 1.23,
+    "geology": "GE",
+    "n_records": 1,
+    "site_id": "S21",
+    "records": [
+      21
+    ],
+    "bootstrap_sd_ls": 0.13864518797798792
+  },
+  {
+    "easting_m": 801455,
+    "northing_m": 822170,
+    "elevation_m": 301.0,
+    "yield_ls": 0.69,
+    "geology": "GE",
+    "n_records": 1,
+    "site_id": "S23",
+    "records": [
+      23
+    ],
+    "bootstrap_sd_ls": 0.1372423752563204
+  },
+  {
+    "easting_m": 801984,
+    "northing_m": 825707,
+    "elevation_m": 331.0,
+    "yield_ls": 0.9,
+    "geology": "GG",
+    "n_records": 1,
+    "site_id": "S19",
+    "records": [
+      19
+    ],
+    "bootstrap_sd_ls": 0.08640692900970792
+  },
+  {
+    "easting_m": 802649,
+    "northing_m": 827587,
+    "elevation_m": 365.0,
+    "yield_ls": 0.59,
+    "geology": "MG",
+    "n_records": 1,
+    "site_id": "S28",
+    "records": [
+      28
+    ],
+    "bootstrap_sd_ls": 0.12177387496431502
+  },
+  {
+    "easting_m": 802674,
+    "northing_m": 827662,
+    "elevation_m": 365.0,
+    "yield_ls": 1.1,
+    "geology": "GN",
+    "n_records": 1,
+    "site_id": "S1",
+    "records": [
+      1
+    ],
+    "bootstrap_sd_ls": 0.1632688991693344
+  },
+  {
+    "easting_m": 803327,
+    "northing_m": 827099,
+    "elevation_m": 350.0,
+    "yield_ls": 1.24,
+    "geology": "MG",
+    "n_records": 1,
+    "site_id": "S24",
+    "records": [
+      24
+    ],
+    "bootstrap_sd_ls": 0.11903830291116885
+  },
+  {
+    "easting_m": 803370,
+    "northing_m": 822617,
+    "elevation_m": 322.0,
+    "yield_ls": 1.23,
+    "geology": "GG",
+    "n_records": 1,
+    "site_id": "S5",
+    "records": [
+      5
+    ],
+    "bootstrap_sd_ls": 0.08732579905274893
+  },
+  {
+    "easting_m": 803374,
+    "northing_m": 822628,
+    "elevation_m": 401.0,
+    "yield_ls": 1.24,
+    "geology": "GN",
+    "n_records": 1,
+    "site_id": "S4",
+    "records": [
+      4
+    ],
+    "bootstrap_sd_ls": 0.16910997240179523
+  },
+  {
+    "easting_m": 803567,
+    "northing_m": 823788,
+    "elevation_m": 427.0,
+    "yield_ls": 1.23,
+    "geology": "GN",
+    "n_records": 1,
+    "site_id": "S6",
+    "records": [
+      6
+    ],
+    "bootstrap_sd_ls": 0.18090951705316807
+  },
+  {
+    "easting_m": 803918,
+    "northing_m": 845241,
+    "elevation_m": 506.0,
+    "yield_ls": 2.89,
+    "geology": "GN",
+    "n_records": 1,
+    "site_id": "S13",
+    "records": [
+      13
+    ],
+    "bootstrap_sd_ls": 0.2435458012941623
+  },
+  {
+    "easting_m": 803978,
+    "northing_m": 845333,
+    "elevation_m": 512.0,
+    "yield_ls": 2.79,
+    "geology": "GE",
+    "n_records": 1,
+    "site_id": "S9",
+    "records": [
+      9
+    ],
+    "bootstrap_sd_ls": 0.23250798038932036
+  },
+  {
+    "easting_m": 804101,
+    "northing_m": 845457,
+    "elevation_m": 510.0,
+    "yield_ls": 2.87,
+    "geology": "GE",
+    "n_records": 1,
+    "site_id": "S16",
+    "records": [
+      16
+    ],
+    "bootstrap_sd_ls": 0.230257936931694
+  },
+  {
+    "easting_m": 804160,
+    "northing_m": 845796,
+    "elevation_m": 520.0,
+    "yield_ls": 2.9,
+    "geology": "MG",
+    "n_records": 1,
+    "site_id": "S15",
+    "records": [
+      15
+    ],
+    "bootstrap_sd_ls": 0.2573459442697924
+  },
+  {
+    "easting_m": 804267,
+    "northing_m": 844936,
+    "elevation_m": 355.0,
+    "yield_ls": 1.24,
+    "geology": "GN",
+    "n_records": 1,
+    "site_id": "S3",
+    "records": [
+      3
+    ],
+    "bootstrap_sd_ls": 0.16399962986232594
+  },
+  {
+    "easting_m": 804556,
+    "northing_m": 846106,
+    "elevation_m": 515.0,
+    "yield_ls": 2.98,
+    "geology": "MG",
+    "n_records": 1,
+    "site_id": "S12",
+    "records": [
+      12
+    ],
+    "bootstrap_sd_ls": 0.2515944017160686
+  },
+  {
+    "easting_m": 804558,
+    "northing_m": 845983,
+    "elevation_m": 513.0,
+    "yield_ls": 2.98,
+    "geology": "MG",
+    "n_records": 1,
+    "site_id": "S14",
+    "records": [
+      14
+    ],
+    "bootstrap_sd_ls": 0.24930414698088496
+  },
+  {
+    "easting_m": 804690,
+    "northing_m": 824987,
+    "elevation_m": 362.0,
+    "yield_ls": 0.4,
+    "geology": "GN",
+    "n_records": 1,
+    "site_id": "S20",
+    "records": [
+      20
+    ],
+    "bootstrap_sd_ls": 0.16337974066212552
+  },
+  {
+    "easting_m": 808346,
+    "northing_m": 824395,
+    "elevation_m": 550.0,
+    "yield_ls": 1.26,
+    "geology": "MG",
+    "n_records": 1,
+    "site_id": "S26",
+    "records": [
+      26
+    ],
+    "bootstrap_sd_ls": 0.2925182962105572
+  },
+  {
+    "easting_m": 808929,
+    "northing_m": 824398,
+    "elevation_m": 523.0,
+    "yield_ls": 1.01,
+    "geology": "MG",
+    "n_records": 1,
+    "site_id": "S27",
+    "records": [
+      27
+    ],
+    "bootstrap_sd_ls": 0.2608138500003349
+  },
+  {
+    "easting_m": 814527,
+    "northing_m": 808018,
+    "elevation_m": 346.0,
+    "yield_ls": 1.23,
+    "geology": "SC",
+    "n_records": 1,
+    "site_id": "S30",
+    "records": [
+      30
+    ],
+    "bootstrap_sd_ls": 0.05497360641914451
+  },
+  {
+    "easting_m": 814927,
+    "northing_m": 807866,
+    "elevation_m": 346.0,
+    "yield_ls": 1.2,
+    "geology": "SC",
+    "n_records": 1,
+    "site_id": "S29",
+    "records": [
+      29
+    ],
+    "bootstrap_sd_ls": 0.05497360641914451
+  },
+  {
+    "easting_m": 820113,
+    "northing_m": 808238,
+    "elevation_m": 340.0,
+    "yield_ls": 1.2,
+    "geology": "SC",
+    "n_records": 1,
+    "site_id": "S33",
+    "records": [
+      33
+    ],
+    "bootstrap_sd_ls": 0.05228867762441956
+  },
+  {
+    "easting_m": 820573,
+    "northing_m": 850116,
+    "elevation_m": 403.0,
+    "yield_ls": 0.8,
+    "geology": "MG",
+    "n_records": 1,
+    "site_id": "S11",
+    "records": [
+      11
+    ],
+    "bootstrap_sd_ls": 0.14108838221874057
+  },
+  {
+    "easting_m": 822618,
+    "northing_m": 819599,
+    "elevation_m": 295.0,
+    "yield_ls": 1.255,
+    "geology": "MIXED",
+    "n_records": 2,
+    "site_id": "S8",
+    "records": [
+      8,
+      18
+    ],
+    "bootstrap_sd_ls": 0.13167631741824243
+  },
+  {
+    "easting_m": 823949,
+    "northing_m": 844405,
+    "elevation_m": 374.0,
+    "yield_ls": 0.55,
+    "geology": "MG",
+    "n_records": 1,
+    "site_id": "S2",
+    "records": [
+      2
+    ],
+    "bootstrap_sd_ls": 0.12485855530155433
+  },
+  {
+    "easting_m": 826946,
+    "northing_m": 814893,
+    "elevation_m": 275.0,
+    "yield_ls": 0.9,
+    "geology": "SC",
+    "n_records": 1,
+    "site_id": "S32",
+    "records": [
+      32
+    ],
+    "bootstrap_sd_ls": 0.08616232970510987
+  },
+  {
+    "easting_m": 827036,
+    "northing_m": 810527,
+    "elevation_m": 280.0,
+    "yield_ls": 0.5,
+    "geology": "SC",
+    "n_records": 1,
+    "site_id": "S31",
+    "records": [
+      31
+    ],
+    "bootstrap_sd_ls": 0.08096612854488192
+  },
+  {
+    "easting_m": 828855,
+    "northing_m": 841317,
+    "elevation_m": 363.0,
+    "yield_ls": 1.2,
+    "geology": "MG",
+    "n_records": 1,
+    "site_id": "S7",
+    "records": [
+      7
+    ],
+    "bootstrap_sd_ls": 0.12123136347212225
+  }
+]

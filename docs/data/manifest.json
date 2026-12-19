@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "source": "Elemile et al. (2020), Table 1 \u00b7 Water Corporation of Ondo State",
+  "doi": "10.1088/1755-1315/445/1/012022",
+  "license": "CC BY 3.0",
+  "changes": "Transcribed, flagged, coincident sites averaged",
+  "coordinates": "Reported metres, CRS unconfirmed",
+  "quantity": "Pumping-test discharge (L/s)",
+  "records": 37,
+  "sites": 36,
+  "predictions": 720,
+  "seeds": {
+    "random": 42,
+    "forest": 7,
+    "bootstrap": 9,
+    "sounding": 12
+  },
+  "versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.10.0"
+  },
+  "sha256": {
+    "ondo_table1.csv": "083c0d88843e0b43ba40313dbd08aa2e336faeec380019a9bd18463b9d5ca8f0",
+    "hydromap.py": "b587c75b303c796b2cfeb39d73acde44e2a5aebfeee6a49d98f7e2dff3a24d3d",
+    "physics.py": "fde62212359ede822fbb4c5952b5a0a1c99adf6ad1e9b0d63059efb50f4a4c7f",
+    "benchmark.py": "2529a3d78b9aaca28f33bb55ef6beb68165d76e589b6d1b3bac60a073b5f2d43",
+    "export_workbench.py": "d0870707efd909888eb3794fd8d9fb0d77b01751794057d47ad5bea4e93307e2",
+    "flow.csv": "4374da41a6d1f6a0d308dc758e9c12644e7f70a124da1a18d5d6419143d8a164",
+    "predictions.csv": "a95cfb21ba6d8d84e93402cf653b9bf68882b97782a0ad41409ef128b06944fb",
+    "sounding.csv": "d07cf30ddd8ff7d0139b16a75bf7f266402445bf863e99825a3ef85616d21e03",
+    "physics.json": "60a2babcdb06a956fc102ba4fb9b874b221f48a53c21f287d98405f4e678fc49",
+    "records.json": "50a9cc29753cea4c68a4f50ad7d514d71f0839ca75d257e0f0009251d228847b",
+    "sites.json": "75465f4e9ebee054d7e11aa110e635bb074b668805d00171d9985c907cd0bda8",
+    "splits.json": "04d2266e785c5f4ae2a61377f26177861964bd423327ec4bf5182bdc4b1470f7"
+  }
+}
