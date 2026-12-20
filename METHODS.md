@@ -33,7 +33,7 @@ Both west and east boundary rates use a positive eastward convention. The legacy
 
 [manifest.json](docs/data/manifest.json) records inputs, versions, seeds and SHA-256 digests. New fold IDs are one-based throughout the workbench and generated outputs. Historical [examples](examples/) preserve the original zero-based summaries and fixed-series physics run. Last digits in current synthetic diagnostics can differ. Never refresh a baseline solely to silence a test failure.
 
-The Node suite checks input hashes, every partition and prediction key, reference metrics within 10⁻¹⁰, sampled conceptual fields, fitted curves and hydraulic heads. The [manuscript](MANUSCRIPT.md) provides the original experiment design. The scientific scope excludes site selection, aquifer reserve estimation, recharge and transient pumping.
+The Node suite checks input hashes, every partition and prediction key, reference metrics within 10⁻¹⁰, sampled conceptual fields, fitted curves and hydraulic heads. The [December 2026 manuscript (PDF)](docs/hydromap-ai-manuscript.pdf) reports the results. The [earlier draft](MANUSCRIPT.md#earlier-markdown-draft) describes the original experiment design. The scientific scope excludes site selection, aquifer reserve estimation, recharge and transient pumping.
 
 ## Additional browser experiments
 

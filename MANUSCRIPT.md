@@ -1,4 +1,20 @@
-# Spatial validation and hydrogeophysical uncertainty in basement-complex groundwater assessment
+# Spatial Validation and Hydrogeophysical Uncertainty in Basement-Complex Groundwater Assessment
+
+**Gabriel Chiazor Unomah · THEABZBRAND**
+
+December 2026 · Independent preprint · No peer review
+
+[Read the manuscript (PDF, 9 pages)](docs/hydromap-ai-manuscript.pdf) · [Open the workbench](https://theabz.github.io/hydromap-ai/) · [Reproduce the study](README.md#reproduce-the-research)
+
+The study compares four models across five validation designs using 37 published pumping tests at 36 locations in northern Ondo State, Nigeria. Six high-discharge sites accounted for 78.1% of the squared prediction error for inverse-distance weighting in the buffered spatial test, compared with 2.5% under random splitting.
+
+The [reference code and data](https://github.com/TheABZ/hydromap-ai/tree/b8b6965ffcbfcd343e5942abf2fe9c867cebc638) correspond to the revision cited in the paper. See the accompanying methods for [grid placement](METHODS.md#sensitivity-to-grid-placement), [three-layer responses](METHODS.md#electrode-geometry-and-layered-resistivity), [weighted inversion results](METHODS.md#measurement-uncertainty-and-inversion) and [pumping and injection](METHODS.md#well-and-flux-convention).
+
+---
+
+## Earlier Markdown draft
+
+The text below preserves the original study design. The December 2026 PDF above is the current manuscript.
 
 **HydroMap AI v2 — independent computational portfolio study**
 

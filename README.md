@@ -1,6 +1,6 @@
 # HydroMap AI · Scientific Modeling Workbench
 
-[GitHub Pages workbench](https://theabz.github.io/hydromap-ai/) · [Methods](METHODS.md) · [Source register](DATA_SOURCES.md) · [Original results](VERIFIED_RESULTS.md)
+[GitHub Pages workbench](https://theabz.github.io/hydromap-ai/) · [Manuscript (PDF)](docs/hydromap-ai-manuscript.pdf) · [Methods](METHODS.md) · [Source register](DATA_SOURCES.md) · [Original results](VERIFIED_RESULTS.md)
 
 Bring a borehole survey or an electrical sounding to the browser, or start with the published Ondo State example. In the Ondo sample, inverse-distance weighting reaches pooled R² = 0.668 on random folds and −0.422 on 15 km blocks with a 2 km exclusion buffer. Every model has negative pooled R² on every spatial design tested on those sites.
 
@@ -61,6 +61,12 @@ spacing,rho_a,mn2,sigma_log
 Both importers accept one record per line, up to 512 KiB per file, with at most 1,000 borehole records or 100 sounding readings. Supply at least four distinct positive spacings. Headers are optional for boreholes in the displayed order and for two-column soundings. Decimal numbers use a period. Quote text containing commas.
 
 The static site uses native ES modules, SVG, Canvas and browser workers. It loads local fixtures from `docs/data/`. No backend, external mapping service or npm build is required. For local development run `python -m http.server 4173 --directory docs` and open port 4173 in a browser. GitHub Pages should serve `main` from `/docs`.
+
+## Research manuscript
+
+Gabriel Chiazor Unomah · THEABZBRAND (December 2026). [*Spatial Validation and Hydrogeophysical Uncertainty in Basement-Complex Groundwater Assessment*](docs/hydromap-ai-manuscript.pdf). Independent preprint, 9 pages. This study has not undergone peer review.
+
+[Study notes and earlier draft](MANUSCRIPT.md) · [Reference code at b8b6965](https://github.com/TheABZ/hydromap-ai/tree/b8b6965ffcbfcd343e5942abf2fe9c867cebc638)
 
 ## Reproduce the research
 
