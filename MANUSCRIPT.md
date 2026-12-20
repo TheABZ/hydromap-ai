@@ -4,7 +4,7 @@
 
 December 2026 · Independent preprint · No peer review
 
-[Read the manuscript (PDF, 9 pages)](docs/hydromap-ai-manuscript.pdf) · [Open the workbench](https://theabz.github.io/hydromap-ai/) · [Reproduce the study](README.md#reproduce-the-research)
+[Read the manuscript (PDF, 14 pages)](docs/hydromap-ai-manuscript.pdf) · [Open the workbench](https://theabz.github.io/hydromap-ai/) · [Reproduce the study](README.md#reproduce-the-research)
 
 The study compares four models across five validation designs using 37 published pumping tests at 36 locations in northern Ondo State, Nigeria. Six high-discharge sites accounted for 78.1% of the squared prediction error for inverse-distance weighting in the buffered spatial test, compared with 2.5% under random splitting.
 

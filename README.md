@@ -64,7 +64,7 @@ The static site uses native ES modules, SVG, Canvas and browser workers. It load
 
 ## Research manuscript
 
-Gabriel Chiazor Unomah · THEABZBRAND (December 2026). [*Spatial Validation and Hydrogeophysical Uncertainty in Basement-Complex Groundwater Assessment*](docs/hydromap-ai-manuscript.pdf). Independent preprint, 9 pages. This study has not undergone peer review.
+Gabriel Chiazor Unomah · THEABZBRAND (December 2026). [*Spatial Validation and Hydrogeophysical Uncertainty in Basement-Complex Groundwater Assessment*](docs/hydromap-ai-manuscript.pdf). Independent preprint, 14 pages. This study has not undergone peer review.
 
 [Study notes and earlier draft](MANUSCRIPT.md) · [Reference code at b8b6965](https://github.com/TheABZ/hydromap-ai/tree/b8b6965ffcbfcd343e5942abf2fe9c867cebc638)
 
