@@ -2,9 +2,9 @@
 
 import argparse
 import os
-from pathlib import Path
 import shutil
 import time
+from pathlib import Path
 from xml.etree import ElementTree
 
 from playwright.sync_api import expect, sync_playwright
@@ -123,6 +123,12 @@ def check_upgrades(page, mobile, press, capture):
 
     press("[data-set=well][value=on]")
     expect(page.locator(".well-summary")).to_contain_text("Drawdown")
+    press("[data-set=grid][value=uniform]")
+    expect(page.locator("#thiem")).to_contain_text("0.937 m")
+    expect(page.locator("#thiem")).to_contain_text("0.946 m")
+    press("[data-set=grid][value=heterogeneous]")
+    expect(page.locator(".well-summary")).to_contain_text("Drawdown")
+    expect(page.locator("#thiem")).to_have_count(0)
     press("[data-set=vectors][value=on]")
     expect(page.locator(".vectors path").first).to_be_visible()
     for k, v in [("wx", "72"), ("wy", "63"), ("rate", "95")]:
@@ -145,6 +151,26 @@ def check_upgrades(page, mobile, press, capture):
     press("#grid-form button")
     expect(page.locator("#grid-results .finding")).to_contain_text("2 of 4")
     themes("grid-ondo")
+    page.select_option("[data-key=scenario]", "malawi")
+    expect(page.locator(".source")).to_contain_text("100 tests · 95 rounded locations")
+    page.select_option("[data-key=scheme]", "buffered")
+    expect(page.locator(".stats")).to_contain_text("−0.040")
+    page.reload()
+    expect(page.locator(".stats")).to_contain_text("−0.040")
+    themes("malawi-validation")
+    press('a[href="#observations"]')
+    expect(page.locator("tbody tr")).to_have_count(100)
+    themes("malawi-observations")
+    verify_csv(
+        "Source records",
+        "10.5281/zenodo.15800110",
+        "CC BY 4.0",
+        "Source row",
+        "Stabilised",
+    )
+    press("[data-set=mode][value=sites]")
+    expect(page.locator("tbody tr")).to_have_count(95)
+    press('a[href="#validation"]')
     for scenario in ("alluvial", "ridge"):
         page.select_option("[data-key=scenario]", scenario)
         expect(page.locator(".source")).to_contain_text("60 sites")
@@ -342,6 +368,11 @@ def check(browser, base, device, width, height):
                 expect(page.locator(".stats")).to_contain_text("80.796")
                 expect(page.locator("details").last).to_have_attribute("open", "")
                 page.locator("summary").last.click()
+            press("#references summary")
+            expect(page.locator("#references a").first).to_be_visible()
+            assert page.locator("#references a").evaluate_all(
+                "links => links.every(link => link.protocol === 'https:')"
+            )
             for theme in ["light", "dark"]:
                 expect(page.locator("html")).to_have_attribute("data-theme", theme)
                 assert page.evaluate(
@@ -349,6 +380,7 @@ def check(browser, base, device, width, height):
                 )
                 capture(tab + "-" + theme)
                 press("#theme")
+            press("#references summary")
             expect(page.locator("[data-save]")).to_have_count(n * 3)
             scenarios[tab] = page.url
         assert not errors, errors
@@ -356,7 +388,7 @@ def check(browser, base, device, width, height):
         check_upgrades(page, mobile, press, capture)
         assert not errors, errors
         report(
-            f"{device}: both import routes, synthetic surveys, both arrays, three layers, pumping, injection, grid sensitivity, weighted sounding, 7 extra CSV exports and 1 example download passed"
+            f"{device}: both import routes, synthetic surveys, both arrays, three layers, pumping, injection, grid sensitivity, weighted sounding, Malawi step tests, source guides, Thiem comparison, 8 extra CSV exports and 1 example download passed"
         )
         count = 0
         # Reopen shared scenarios in fresh browser contexts. Keep each download
@@ -411,7 +443,7 @@ if __name__ == "__main__":
         for viewport in [("desktop", 1440, 960), ("mobile", 390, 844)]:
             try:
                 check(browser, base, *viewport)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - report both viewports before raising the group
                 failures.append(exc)
         if failures:
             raise ExceptionGroup("Live browser checks failed", failures)

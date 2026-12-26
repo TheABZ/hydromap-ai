@@ -11,7 +11,14 @@ export function source(s, d) {
     <label>Borehole dataset<span class="scenario">${opt('scenario', names, s.scenario)}${s.scenario === 'ondo' ? '<span aria-hidden="true">Ondo State · 36 observed sites</span>' : ''}</span></label>
     <button data-upload="boreholes" class="primary">Import boreholes</button>
     ${s.scenario === 'local' ? '<button data-clear="boreholes">Clear data</button>' : ''}
-    </div>${d.label ? `<p>${d.records.length} records · ${d.sites.length} sites · ${duplicates} duplicate${duplicates === 1 ? '' : 's'} · ${flagged} flagged${s.scenario === 'local' ? ' · Local to this tab' : ''}</p>` : ''}</section>`;
+    </div>${
+      s.scenario === 'malawi'
+        ? `<p><strong>${d.records.length} tests · ${d.sites.length} rounded locations</strong> · Maximum step rate (L/s). Only positive borehole rates are included. Coordinates rounded to 0.01° may merge different wells. Each site is a location mean on an approximate local grid in metres. Datum unknown.</p>
+    <p>Adapted from <a href="https://doi.org/10.5281/zenodo.15800110">Mhango, Paterson &amp; Kumpukwe · BASEFlow</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="./data/malawi.json" download>Data &amp; provenance ↓</a></p>`
+        : d.label
+          ? `<p>${d.records.length} records · ${d.sites.length} sites · ${duplicates} duplicate${duplicates === 1 ? '' : 's'} · ${flagged} flagged${s.scenario === 'local' ? ' · Local to this tab' : ''}</p>`
+          : ''
+    }</section>`;
 }
 export function uploadDialog(kind, s) {
   const sounding = kind === 'sounding';

@@ -3,6 +3,7 @@ import { capacity, mean } from '../science.mjs';
 import { readRows } from './csv.mjs';
 export const scenarios = {
   ondo: 'Ondo State — Basement Complex (Observed, 36 sites)',
+  malawi: 'Malawi — Step tests [Observed]',
   alluvial: 'Alluvial Basin [Synthetic]',
   ridge: 'Fractured Ridge [Synthetic]',
   local: 'Custom boreholes · local CSV',
@@ -14,6 +15,23 @@ export function parseBoreholes(text) {
     ['drawdown', 'elevation', 'geology', 'total_depth', 'screen_length'],
     1000,
   );
+  return groupBoreholes(rows);
+}
+
+export function malawiSurvey({ records }) {
+  const dataset = groupBoreholes(records);
+  dataset.records.forEach((record, i) => {
+    const { sourceRow, latitude, longitude, passed, stabilised } = records[i];
+    Object.assign(record, { sourceRow, latitude, longitude, passed, stabilised });
+    if (stabilised !== 'Yes')
+      record.flags.push(
+        stabilised === 'No' ? 'Level did not stabilise' : 'Stabilisation status N/A',
+      );
+  });
+  return dataset;
+}
+
+function groupBoreholes(rows) {
   const groups = new Map();
   const records = rows.map((r, i) => {
     const record = {

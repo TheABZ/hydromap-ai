@@ -6,6 +6,10 @@ Elemile, O. O., Falowo, O. O., Arijenwa, A. Z., Omole, D. O., & Ijaware, V. A. (
 
 Source PDF: https://eprints.lmu.edu.ng/3844/1/14%20Paper%20on%20Hydrauliv%20Potentials.pdf — Table 1, printed page 6 (PDF page 7). Table credits Water Corporation of Ondo State, Nigeria. The paper is CC BY 3.0. https://creativecommons.org/licenses/by/3.0/ . CSV is a transcription of published factual data, with standardized headers, row ID, geology codes unchanged, and constant 1 hp pump capacity omitted. No new field measurements. OpenAFRICA catalogue: https://open.africa/dataset/boreholes-in-ondo-state (CSV retrieval unavailable locally). Original paper text was inspected; screenshot retrieval failed. Coordinates are reported eastings/northings in metres; UTM zone/datum not confirmed, so no geographic reprojection is attempted. Duplicate coordinates at rows 8 and 18 have different geology and yields; raw rows retained, modelling aggregates yields and flags geology MIXED. Screen lengths may be affected by reporting errors, not used for model predictors. No failed wells are recorded. The target is reported pumping-test discharge, not sustainable yield, water quality or drilling success probability.
 
+## Malawi browser benchmark
+
+Mhango, E., Paterson, F. & Kumpukwe, P. (2026). [Borehole Forensics 4 – Pumping Test Data 2018–2024](https://doi.org/10.5281/zenodo.15800110), BASEFlow / openwashdata v0.1.1, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [browser subset](docs/data/malawi.json) selects positive borehole step rates, retains rounded positions and test flags, and adds an approximate local grid. See [research notes](RESEARCH_NOTES.md) for the pinned CSV, units, projection and selection counts. The Python Ondo benchmark remains independent.
+
 ## Consulted institutional sources / future acquisition, NOT model inputs
 
 - Nigeria Hydrological Services Agency (NIHSA): https://www.nihsa.gov.ng/ ; https://nihsa.gov.ng/what-we-do — national groundwater monitoring, hydrogeophysics and data requests. No site-level records acquired.

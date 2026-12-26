@@ -14,7 +14,7 @@ export const models = {
   forest: 'Random forest',
 };
 const options = {
-  scenario: ['ondo', 'alluvial', 'ridge', 'local'],
+  scenario: ['ondo', 'malawi', 'alluvial', 'ridge', 'local'],
   array: ['wenner', 'schlumberger'],
   earth: ['two', 'three'],
   sound: ['reference', 'local'],

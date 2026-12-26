@@ -1,6 +1,6 @@
 /** @author Gabriel Chiazor Unomah · THEABZBRAND */
 import { distance, idw, mean, score } from '../science.mjs';
-import { parseBoreholes, benchmark, scenarios } from '../observations/boreholes.mjs';
+import { parseBoreholes, malawiSurvey, benchmark, scenarios } from '../observations/boreholes.mjs';
 
 export function partition(groups, k) {
   let seed = 42;
@@ -106,7 +106,12 @@ export function crossValidate(sites) {
   return { splits, xmin, ymin, span };
 }
 
-export function survey(scenario, text) {
-  const dataset = scenario === 'local' ? parseBoreholes(text) : benchmark(scenario);
+export function survey(scenario, input) {
+  const dataset =
+    scenario === 'local'
+      ? parseBoreholes(input)
+      : scenario === 'malawi'
+        ? malawiSurvey(input)
+        : benchmark(scenario);
   return { ...dataset, ...crossValidate(dataset.sites), label: scenarios[scenario] };
 }

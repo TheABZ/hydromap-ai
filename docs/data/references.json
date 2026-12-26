@@ -1,0 +1,89 @@
+{
+  "scope": "HydroMap AI · Gabriel Chiazor Unomah · THEABZBRAND. Method summaries are paraphrases. Only Ondo and Malawi supply observations.",
+  "retrieval": "GitHub search and direct, pinned source review. Local Firecrawl parseMarkdown on GitHub-rendered documentation for BASEFlow, blockCV, Assam and China. No hosted Firecrawl API.",
+  "sources": [
+    {
+      "modules": ["observations", "validation"],
+      "title": "Elemile et al. · Ondo State, Table 1",
+      "url": "https://doi.org/10.1088/1755-1315/445/1/012022",
+      "license": "CC BY 3.0 · Water Corporation of Ondo State · existing transcription, flagged and grouped",
+      "note": "Two records share one coordinate. Keep both in the table and hold them out together. The published metre grid has an uncertain datum and zone."
+    },
+    {
+      "modules": ["observations", "validation"],
+      "title": "Mhango, Paterson & Kumpukwe · Malawi",
+      "url": "https://github.com/openwashdata/boreholeforensicspumpingtest/blob/fc1ea95987bcf4175c3ef65e9f54179162efdf42/README.md",
+      "doi": "https://doi.org/10.5281/zenodo.15800110",
+      "license": "CC BY 4.0 · BASEFlow / openwashdata v0.1.1 · selected positive step rates, local grid added, coincident positions averaged for validation",
+      "note": "Maximum test rate depends on pumping conditions. Rounded positions can merge wells and change nearest neighbours. Compare validation designs within each survey."
+    },
+    {
+      "modules": ["validation"],
+      "title": "Roberts et al. · Ecography (2017)",
+      "url": "https://doi.org/10.1111/ecog.02881",
+      "evidence": "https://github.com/rudeboybert/forestecology/blob/19cb7e03b5665d75a4a6ff5e0639a1bb950ca7a2/paper/paper.bib",
+      "note": "Choose splits for the prediction task. Nearby training points can flatter random scores. Holding out whole regions can also remove predictor ranges and turn interpolation into extrapolation."
+    },
+    {
+      "modules": ["validation"],
+      "title": "Valavi et al. · blockCV spatial folds",
+      "url": "https://github.com/rvalavi/blockCV/blob/51e6903fe652411248aa20937c80b122e5e12e09/R/cv_spatial.R",
+      "note": "Points across a block edge can still be close. Inspect distances, shift the grid and compare fold sizes. Use residual spatial dependence to inform scale where possible."
+    },
+    {
+      "modules": ["validation"],
+      "title": "blockCV · buffer design",
+      "url": "https://github.com/rvalavi/blockCV/blob/51e6903fe652411248aa20937c80b122e5e12e09/R/cv_buffer.R",
+      "note": "The package describes a buffer around a held-out point. HydroMap applies the exclusion around every test site in a held-out fold. Check how much training support remains."
+    },
+    {
+      "modules": ["validation"],
+      "title": "GeoHealth · Assam groundwater arsenic",
+      "url": "https://github.com/BNath12/GeoHealth-article/blob/ab1b0c371558a3dbb2c0c609748fd09b467544c4/README.md",
+      "doi": "https://doi.org/10.1029/2021GH000585",
+      "note": "The authors report consistent broad risk zones after a spatial check. Spatial validation can support a regional pattern even when point predictions remain uncertain."
+    },
+    {
+      "modules": ["validation"],
+      "title": "China groundwater isotopes · manuscript code",
+      "url": "https://github.com/jianwenzhao695-a11y/jhrs-groundwater-isotopes/blob/2e6b75c64fd57440d7461e9ff6aa09a19ea6855b/run_cv.py",
+      "note": "The analysis varies block and buffer sizes and records training distances. Try several plausible scales and report the spread. This example is research code."
+    },
+    {
+      "modules": ["resistivity"],
+      "title": "pyGIMLi · electrode geometry",
+      "url": "https://github.com/gimli-org/gimli/blob/d089fd444b73a5de3ff92a1fa5f974f7fecc042a/pygimli/physics/ves/vesModelling.py#L112-L141",
+      "note": "Wenner spacing is the adjacent distance a. For symmetric Schlumberger enter AB/2 and record MN/2 when it changes. Mixing full and half spacings changes the geometric factor."
+    },
+    {
+      "modules": ["resistivity"],
+      "title": "SimPEG · layered DC response",
+      "url": "https://github.com/simpeg/simpeg/blob/82c5ff829f8363847b79b6b6d8e1abdefa9c9872/simpeg/electromagnetics/static/resistivity/simulation_1d.py#L22-L44",
+      "note": "The response builds upwards from the bottom half-space. Change a thickness while holding resistivities fixed to see how the transition shifts."
+    },
+    {
+      "modules": ["resistivity"],
+      "title": "VES Studio · example layer sequences",
+      "url": "https://github.com/Absadiq001/ves-studio/blob/dc420e012dc51068903f864251b257de1fc06e4f/app.py#L54-L80",
+      "note": "H has a conductive middle layer and K a resistive one. A increases and Q decreases with depth. These letters describe layer order. Thin layers can hide a turning point."
+    },
+    {
+      "modules": ["ambiguity", "resistivity"],
+      "title": "GeoSci.xyz · electrical conductivity",
+      "url": "https://github.com/geoscixyz/em/blob/80f3c71cfa6ad4d3ee463a07a74309d2461099b2/content/physical_properties/electrical_conductivity/electrical_conductivity_factors.rst",
+      "note": "Clay, saturation and pore-water salinity all affect conductivity. Check lithology and water chemistry before interpreting low resistivity as evidence of an aquifer."
+    },
+    {
+      "modules": ["flow"],
+      "title": "MODFLOW 6 · node property flow",
+      "url": "https://github.com/MODFLOW-ORG/modflow6/blob/cf6a7de2dc95796a52e989f170f647243e672f3d/src/Model/GroundWaterFlow/gwf-npf.f90",
+      "note": "Harmonic face conductance gives low transmissivity a strong influence across a contact. Check individual cell residuals as well as the overall water balance."
+    },
+    {
+      "modules": ["flow"],
+      "title": "Thomas Reimann · confined Thiem equation",
+      "url": "https://github.com/gw-inux/Jupyter-Notebooks/blob/8c49d9bc359c9a27b8772331d9fce0b87619c78f/04_Basic_hydrogeology/Flow2well_Thiem_confined.py#L75-L77",
+      "note": "In steady radial flow the drawdown difference depends on the ratio of two radii. Enable the well on the uniform grid to compare that idealisation with a bounded rectangular aquifer."
+    }
+  ]
+}

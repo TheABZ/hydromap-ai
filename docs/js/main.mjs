@@ -1,5 +1,6 @@
 /** @author Gabriel Chiazor Unomah (THEABZBRAND) */
 import { tabs, restore, share } from './state.mjs';
+import { references } from './references.mjs';
 import { charts } from './ui.mjs';
 import { load } from './data.mjs';
 import { download } from './exports.mjs';
@@ -126,7 +127,7 @@ function render(live) {
     const active = surveys.get(s.scenario);
     if (!active) {
       app.innerHTML = '<p id="solver" role="status">Computing site predictions…</p>';
-      run('survey', [s.scenario]);
+      run('survey', [s.scenario, s.scenario === 'malawi' ? data.malawi : undefined]);
       return;
     }
     current = { ...active, hasLocal: surveys.has('local') };
@@ -152,12 +153,13 @@ function render(live) {
           ? `[data-reset="${reset}"]`
           : null;
   app.querySelectorAll('details').forEach((guide, index) => {
-    guides.set(app.dataset.tab + index, guide.open);
+    guides.set(app.dataset.tab + (guide.id || index), guide.open);
   });
   app.dataset.tab = s.tab;
   charts.length = 0;
   const views = { validation, observations, resistivity, ambiguity, flow: hydraulic };
-  const html = views[s.tab](s, current, s.tab === 'flow' ? flow : fit);
+  const html =
+    views[s.tab](s, current, s.tab === 'flow' ? flow : fit) + references(s.tab, data.references);
   if (live) {
     // Keep the focused input and its caret while updating dependent figures.
     const next = document.createElement('div');
@@ -189,7 +191,7 @@ function render(live) {
     app.innerHTML = html;
   }
   app.querySelectorAll('details').forEach((guide, index) => {
-    guide.open = guides.get(s.tab + index) ?? s.guides === 'show';
+    guide.open = guides.get(s.tab + (guide.id || index)) ?? s.guides === 'show';
   });
   if (selector && !live) app.querySelector(selector)?.focus({ preventScroll: true });
   sync();

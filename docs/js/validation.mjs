@@ -92,6 +92,8 @@ export function validation(s, d) {
   ];
   const { map, X: mapX, Y: mapY, radius } = siteMap(d, data, design);
   const width = design.width_km;
+  const lengthLabel = (km) =>
+    local && d.span < 100000 ? fmt(km * 1000, 1) + ' m' : +km.toPrecision(5) + ' km';
   const lim = local ? Math.max(1e-8, ...data.map((t) => t.yield_ls)) * 1.06 : 3.2;
   const bound = local ? Math.max(lim * 0.05, ...data.map((t) => Math.abs(t.error))) * 1.05 : 2.4;
   const scatter = axes([0, lim], [0, lim], 'Observed (L/s)', 'Predicted (L/s)');
@@ -141,12 +143,12 @@ export function validation(s, d) {
     )
     .join('');
   map.h += 26;
-  const details = `<div class="inspect">${select('site', 'Inspect site', Object.fromEntries(data.map((t) => [t.site_id.slice(1), t.site_id + ' · ' + t.geology])), s)}
+  const details = `<div class="inspect">${select('site', 'Inspect site', Object.fromEntries(data.map((t) => [t.site_id.slice(1), t.site_id + ' · ' + (s.scenario === 'malawi' ? fmt(t.yield_ls, 2) + ' L/s' : t.geology)])), s)}
 <div><small>Observed</small><b>${fmt(active.yield_ls)}</b></div><div><small>Predicted</small><b>${fmt(active.predicted)}</b></div><div><small>Error · L/s</small><b>${fmt(active.error)}</b></div></div><p>${active.role} here · Held out in fold ${active.fold} · Nearest training site in that split ${active.near < 1000 ? fmt(active.near, 1) + ' m' : fmt(active.near / 1000) + ' km'}</p>`;
   const comparison = panel(
     s,
     'All validation designs',
-    `<div class="table" tabindex="0"><table><caption>Pooled R² · ${data.length} sites per design</caption><thead><tr><th>Design</th><th>Min. distance</th>${Object.values(
+    `<div class="table" tabindex="0"><table><caption>Pooled R² · ${data.length} sites per design</caption><thead><tr><th>Design</th><th>Min. distance</th><th>Test sites by fold</th>${Object.values(
       models,
     )
       .map((name) => `<th>${name}</th>`)
@@ -154,7 +156,7 @@ export function validation(s, d) {
       .map(([key, label]) => {
         const row = d.splits[key],
           gap = Math.min(...row.folds.map((f) => f.nearest_train_km));
-        return `<tr><th scope="row">${label}</th><td>${gap < 1 ? fmt(gap * 1000, 1) + ' m' : fmt(gap) + ' km'}</td>${Object.keys(
+        return `<tr><th scope="row">${label}</th><td>${gap < 1 ? fmt(gap * 1000, 1) + ' m' : fmt(gap) + ' km'}</td><td>${row.folds.map((f) => f.test.length).join(' · ')}</td>${Object.keys(
           models,
         )
           .map(
@@ -172,7 +174,9 @@ export function validation(s, d) {
     intro(
       local ? d.label + ' · ' + d.sites.length + ' sites' : 'Ondo State, Nigeria · 36 sites',
       'Spatial validation',
-      'How well does a model predict discharge away from familiar sites?',
+      s.scenario === 'malawi'
+        ? 'How well can we predict maximum step rates at other rounded locations?'
+        : 'How well does a model predict discharge away from familiar sites?',
       `<aside><div class="label">IDW · pooled R²</div><div class="compare"><button data-compare="random" title="Show random IDW">${fmt(d.splits.random.metrics.idw.r2)}<small>Random</small></button><span>⟶</span><button data-compare="${buffered}" title="Show buffered IDW">${fmt(d.splits[buffered].metrics.idw.r2)}<small>Buffered</small></button></div></aside>`,
     ) +
     source(s, d) +
@@ -185,7 +189,7 @@ ${stats([
 ])}
 <button type="button" id="jump-grid">Check grid sensitivity ↓</button>
 ${guide(s, 'Each site contributes one prediction made while it was held out. Changing the fold changes the highlighted partition only. R² = 1 − SSE/SST uses the global observed mean. Negative scores are possible. MAE averages absolute errors, RMSE weights large errors more strongly, and positive bias means overprediction. Mean and inverse-square IDW use training sites only. Ridge and forest estimates are available only for Ondo and replay Python fits.')}</section>
-<div class="columns"><div>${chart(s, 'Borehole sites', meta, map, rows, local ? 'Axes show projected metre offsets from the minimum x and y. Shading marks test blocks. Circles show the exclusion distance. Each coordinate contributes a single mean discharge.' : 'The grid uses reported metre coordinates divided by 1,000. CRS unconfirmed. Shaded blocks contain test sites. A 2 km buffer removes nearby training sites across block edges. Overlapping markers remain individually selectable in the inspector. No interpolation surface is implied.', `<p>${width ? 'Blocks ' + (local ? fmt(width * 1000, 1) + ' m' : width + ' km') + (design.buffer_km ? ' · buffer ' + (local ? fmt(design.buffer_km * 1000, 1) + ' m' : design.buffer_km + ' km') : '') : 'Shuffled ' + design.folds.length + '-fold split'}${local ? origin : ' · CRS unconfirmed'} · Select a marker</p>`, details)}</div>
-<div class="stack">${chart(s, 'Observed vs. predicted', meta, scatter, rows, 'The dashed diagonal represents perfect predictions. Each point uses its own held-out fold. Marker colours follow the selected map fold.', legend(labels))}${chart(s, 'Residuals', meta, err, rows, 'Prediction minus observed discharge. Below zero, the model underestimates discharge. The high-yield cluster is a useful check on transfer.')}</div></div>${comparison}${gridCheck(s, d)}`
+<div class="columns"><div>${chart(s, 'Borehole sites', meta, map, rows, local ? 'Axes show offsets from the minimum x and y. The CSV retains metre coordinates. Shading marks test blocks. Circles show the exclusion distance. Each coordinate contributes a single mean discharge.' : 'The grid uses reported metre coordinates divided by 1,000. CRS unconfirmed. Shaded blocks contain test sites. A 2 km buffer removes nearby training sites across block edges. Overlapping markers remain individually selectable in the inspector. No interpolation surface is implied.', `<p>${width ? 'Blocks ' + lengthLabel(width) + (design.buffer_km ? ' · buffer ' + lengthLabel(design.buffer_km) : '') : 'Shuffled ' + design.folds.length + '-fold split'}${local ? origin : ' · CRS unconfirmed'} · Select a marker</p>`, details)}</div>
+<div class="stack">${chart(s, 'Observed vs. predicted', meta, scatter, rows, 'The dashed diagonal represents perfect predictions. Each point uses its own held-out fold. Marker colours follow the selected map fold.', legend(labels))}${chart(s, 'Residuals', meta, err, rows, 'Prediction minus observed discharge. Below zero, the model underestimates discharge. Look for systematic errors at the highest measured rates.')}</div></div>${comparison}${gridCheck(s, d)}`
   );
 }

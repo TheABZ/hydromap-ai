@@ -32,3 +32,28 @@ export function darcy(T, H, left, right) {
   }
   return { qx, qy };
 }
+
+// Difference s(inner) − s(outer) for a steady, fully penetrating confined well.
+export function thiem(rate, T, inner, outer) {
+  if (![rate, T, inner, outer].every(Number.isFinite) || T <= 0 || inner <= 0 || outer <= inner)
+    throw RangeError('Use positive transmissivity and increasing positive radii.');
+  return (rate / (2 * Math.PI * T)) * Math.log(outer / inner);
+}
+
+// Average four cardinal samples per radius. Reject truncated rings near boundaries.
+export function radialCheck({ cell, drawdown, rate }, T) {
+  const a = 3,
+    b = 8;
+  const i = cell % nx,
+    j = Math.floor(cell / nx);
+  if (Math.min(i, j, nx - 1 - i, ny - 1 - j) < b) return null;
+  const ring = (n) =>
+    (drawdown[cell - n] + drawdown[cell + n] + drawdown[cell - n * nx] + drawdown[cell + n * nx]) /
+    4;
+  return {
+    inner: a * size,
+    outer: b * size,
+    analytic: thiem(rate, T, a * size, b * size),
+    model: ring(a) - ring(b),
+  };
+}

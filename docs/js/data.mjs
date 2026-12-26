@@ -24,6 +24,8 @@ export async function load() {
     'splits',
     'physics',
     'manifest',
+    'references',
+    'malawi',
     'predictions.csv',
     'sounding.csv',
     'flow.csv',

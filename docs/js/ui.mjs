@@ -34,10 +34,14 @@ export const intro = (tag, title, description, extra = '') =>
   `<section class="intro"><div><div class="kicker">${tag}</div><h1>${title}</h1><p>${description}</p></div>${extra}</section>`;
 export const panel = (s, title, body, note) =>
   `<section class="card"><h2>${title}</h2>${body}${guide(s, note)}</section>`;
+export const malawiCredit =
+  ' · Maximum step rate · positive subset · approximate grid, rounded locations · Adapted from Mhango, Paterson & Kumpukwe · BASEFlow · CC BY 4.0 · https://doi.org/10.5281/zenodo.15800110';
 export function chart(s, title, meta, plot, rows, note, top = '', bottom = '') {
   if (s.scenario === 'ondo' && (s.tab === 'observations' || s.tab === 'validation'))
     meta +=
       ' · Adapted from Table 1, Water Corporation of Ondo State, CC BY 3.0 · DOI 10.1088/1755-1315/445/1/012022';
+  if (s.scenario === 'malawi' && ['observations', 'validation'].includes(s.tab))
+    meta += malawiCredit;
   const id = charts.push({ ...plot, title, meta, rows }) - 1;
   const { body, w, h } = plot;
   return `<section class="card"><div class="heading"><h2>${title}</h2><div class="save">${['svg', 'png', 'csv'].map((type) => `<button data-save="${id}" value="${type}" aria-label="Download ${title} ${type.toUpperCase()}">${type.toUpperCase()}</button>`).join('')}</div></div>

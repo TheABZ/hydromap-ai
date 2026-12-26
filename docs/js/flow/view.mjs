@@ -1,5 +1,6 @@
 /** @author Gabriel Chiazor Unomah · THEABZBRAND */
 import { intro, panel, num, options, stats, fmt, chart } from '../ui.mjs';
+import { radialCheck } from './flux.mjs';
 import { heat } from '../plot.mjs';
 
 export function hydraulic(s, d, result) {
@@ -32,6 +33,15 @@ export function hydraulic(s, d, result) {
   const location = d.flow[cell];
   const meta = `Synthetic · ${s.grid} T · 80 × 40 · 2.5 m cells · west ${s.left} m · east ${s.right} m · no N/S flux · ${enabled ? 'well cell (' + location.x_m + ', ' + location.y_m + ') m · Q ' + rate + ' m³/day (+ extraction)' : 'no well'} · Darcy arrows ${s.vectors}`;
   const T = d.flow.map((t) => (uniform ? 10 : t.T_m2_day));
+  const check = enabled && uniform ? radialCheck(result, T[cell]) : null;
+  const benchmark = !enabled
+    ? ''
+    : !uniform
+      ? '<p>Choose Uniform for the Thiem radial comparison.</p>'
+      : check
+        ? `<div id="thiem" class="formula"><strong>Thiem comparison · s(${check.inner} m) − s(${check.outer} m)</strong><br>
+      Radial solution ${fmt(check.analytic)} m · Grid ${fmt(check.model)} m · Difference ${fmt(check.model - check.analytic)} m</div>`
+        : '<p id="thiem">Move the well at least 20 m from every edge for the Thiem comparison.</p>';
   const rows = [
     [
       'x_m',
@@ -73,8 +83,13 @@ export function hydraulic(s, d, result) {
         ['East · signed', fmt(east), 'm³/day'],
         ['Imbalance', balance.toExponential(2), 'm³/day'],
         ['Max cell residual', maxResidual.toExponential(2), 'm³/day'],
-      ]) + `<p class="well-summary">${summary}</p>`,
-      'Both boundaries are positive eastward. Imbalance = |west − east − Q|. Local residuals check every cell, including the well. A confined, steady model assumes the aquifer stays saturated. It cannot predict sustainable pumping rates.',
+      ]) +
+        `<p class="well-summary">${summary}</p>` +
+        benchmark,
+      'Both boundaries are positive eastward. Imbalance = |west − east − Q|. Local residuals check every cell, including the well. A confined, steady model assumes the aquifer stays saturated. It cannot predict sustainable pumping rates.' +
+        (check
+          ? ' The Thiem difference Q ln(r₂/r₁)/(2πT) assumes radial flow to a fully penetrating well in a uniform confined aquifer. The grid averages four cardinal samples at each radius from the well cell centre. Rectangular boundaries and finite cells affect the difference.'
+          : ''),
     ) +
     `<div class="columns flow-maps">${chart(
       s,

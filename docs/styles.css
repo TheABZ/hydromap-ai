@@ -859,7 +859,7 @@ input:invalid + .field-error {
 .controls:has(input:invalid) + .formula,
 .card:has(#invert):has(input:invalid) #solver,
 .card:has(#invert):has(input:invalid) + .columns,
-.card:has(#invert):has(input:invalid) ~ .columns:last-child .card:last-child .formula {
+.card:has(#invert):has(input:invalid) ~ .columns:has(+ #references) .card:last-child .formula {
   display: none;
 }
 .seg button:focus-visible {
@@ -964,7 +964,7 @@ textarea {
 }
 .card:has(.model :invalid) #solver,
 .card:has(.model :invalid) + .columns,
-.card:has(.model :invalid) ~ .columns:last-child .formula {
+.card:has(.model :invalid) ~ .columns:has(+ #references) .formula {
   display: none;
 }
 .stats strong {
@@ -1099,4 +1099,16 @@ dialog code {
   #jump-grid {
     min-height: 40px;
   }
+}
+
+#references ul {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 32ch), 1fr));
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+#references p {
+  margin: 0.35rem 0 0;
 }
