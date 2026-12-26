@@ -171,9 +171,11 @@ def check_upgrades(page, mobile, press, capture):
     press("[data-set=mode][value=sites]")
     expect(page.locator("tbody tr")).to_have_count(95)
     press('a[href="#validation"]')
+    expect(page.locator("#app")).to_have_attribute("data-tab", "validation")
     for scenario in ("alluvial", "ridge"):
         page.select_option("[data-key=scenario]", scenario)
         expect(page.locator(".source")).to_contain_text("60 sites")
+        expect(page.locator("[data-key=scenario]")).to_have_value(scenario)
         page.select_option("[data-key=scheme]", "buffered")
         expect(page.locator(".legend")).to_contain_text("Excluded 3")
         expect(page.locator("[data-key=model] option")).to_have_count(2)
@@ -386,6 +388,22 @@ def check(browser, base, device, width, height):
         assert not errors, errors
         report(f"{device}: five interactive modules and both themes passed at {base}")
         check_upgrades(page, mobile, press, capture)
+        # Force a dataset change in the same task as fragment navigation.
+        # A fresh load ensures the selected survey must run in a new worker.
+        page.goto(base + "?scenario=malawi#observations")
+        expect(page.locator("tbody tr")).to_have_count(100)
+        page.evaluate(
+            """() => {
+              document.querySelector('a[href="#validation"]').click();
+              const select = document.querySelector('[data-key=scenario]');
+              select.value = 'alluvial';
+              select.dispatchEvent(new Event('change', {bubbles: true}));
+            }"""
+        )
+        expect(page.locator('#app[data-tab="validation"] .source')).to_contain_text(
+            "60 sites"
+        )
+        expect(page.locator("[data-key=scenario]")).to_have_value("alluvial")
         assert not errors, errors
         report(
             f"{device}: both import routes, synthetic surveys, both arrays, three layers, pumping, injection, grid sensitivity, weighted sounding, Malawi step tests, source guides, Thiem comparison, 8 extra CSV exports and 1 example download passed"

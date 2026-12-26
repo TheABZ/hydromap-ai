@@ -42,7 +42,11 @@ function notice(x) {
   toastTimer = setTimeout(() => ($('toast').textContent = ''), 3500);
 }
 function sync() {
-  history.replaceState(null, '', share(location.href, s));
+  // A tab link changes the fragment before the hashchange handler runs.
+  // Keep that destination if a control or worker updates the outgoing view.
+  const target = location.hash.slice(1);
+  const tab = tabs.includes(target) ? target : s.tab;
+  history.replaceState(null, '', share(location.href, { ...s, tab }));
 }
 function mast() {
   document.documentElement.dataset.theme = s.theme;
@@ -127,6 +131,8 @@ function render(live) {
     const active = surveys.get(s.scenario);
     if (!active) {
       app.innerHTML = '<p id="solver" role="status">Computing site predictions…</p>';
+      // Navigation may cancel this worker. Persist the choice before it starts.
+      sync();
       run('survey', [s.scenario, s.scenario === 'malawi' ? data.malawi : undefined]);
       return;
     }
